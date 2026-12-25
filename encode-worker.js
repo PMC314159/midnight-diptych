@@ -1,3 +1,4 @@
+let written = 0;
 let format, width, height, encoder, gifTools, palette, fps;
 self.onmessage = async ({ data }) => {
   try {
@@ -18,14 +19,16 @@ self.onmessage = async ({ data }) => {
       } else {
         gifTools = await import("./vendor/gifenc.mjs");
         encoder = gifTools.GIFEncoder();
+        palette = gifTools.quantize(new Uint8Array(data.sample), 256, {
+          format: "rgb565",
+        });
       }
       postMessage({ type: "ready" });
     } else if (data.type === "frame") {
       const rgba = new Uint8Array(data.buffer);
       if (format === "mp4") encoder.addFrameRgba(rgba);
       else {
-        const first = !palette;
-        if (first) palette = gifTools.quantize(rgba, 256, { format: "rgb565" });
+        const first = written++ === 0;
         const indices = gifTools.applyPalette(rgba, palette, "rgb565");
         encoder.writeFrame(indices, width, height, {
           palette: first ? palette : undefined,

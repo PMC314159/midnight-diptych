@@ -5,7 +5,7 @@ import {
   makeBase,
   frame,
   thumbnail,
-} from "./render.js?v=still2";
+} from "./render.js?v=light2";
 const $ = (id) => document.getElementById(id);
 const glyphs = {
   download:
@@ -40,16 +40,25 @@ const originals = ["정희솔", "이자헌"],
   paths = ["./assets/heesol.png", "./assets/jaheon.png"];
 const state = {
   theme: "blue",
-  layout: "still",
+  process: "window",
+  captions: false,
+  layout: "full",
   effect: "fall",
   density: 35,
   duration: 6,
   people: originals.map((name) => ({ name, quote: "" })),
 };
-const storageKey = "midnight-diptych-v1";
+const storageKey = "midnight-diptych-v2";
 try {
-  const old = JSON.parse(localStorage.getItem(storageKey) || "{}");
-  if (old.layout === "full") state.layout = "full";
+  const saved = localStorage.getItem(storageKey);
+  const old = JSON.parse(
+    saved || localStorage.getItem("midnight-diptych-v1") || "{}",
+  );
+  if (saved && ["window", "loupe", "slide", "still"].includes(old.process))
+    state.process = old.process;
+  if (saved && ["still", "full"].includes(old.layout))
+    state.layout = old.layout;
+  if (saved && typeof old.captions === "boolean") state.captions = old.captions;
   if (themes.some((t) => t.id === old.theme)) state.theme = old.theme;
   if (effects.some(([id]) => id === old.effect)) state.effect = old.effect;
   if (Number.isFinite(old.density))
@@ -145,6 +154,21 @@ function mark(group, key) {
   for (const b of $(group).children)
     b.setAttribute("aria-pressed", String(b.value === state[key]));
 }
+for (const button of $("processes").children) {
+  button.onclick = () => {
+    state.process = button.value;
+    phase = 0;
+    last = 0;
+    mark("processes", "process");
+    change(true);
+  };
+}
+mark("processes", "process");
+$("captions").checked = state.captions;
+$("captions").onchange = (e) => {
+  state.captions = e.target.checked;
+  change(true);
+};
 for (const theme of themes) {
   const b = document.createElement("button");
   b.className = "theme";
@@ -213,6 +237,8 @@ state.people.forEach((person, i) => {
     label.textContent = desc;
     input.oninput = () => {
       person[key] = input.value;
+      state.captions = true;
+      $("captions").checked = true;
       caption.textContent = person.name || originals[i];
       change(true);
     };
@@ -307,7 +333,7 @@ $("save").onclick = () => {
       "저장 중 오류가 발생했어요. 다시 시도해 주세요.";
   }
   try {
-    worker = new Worker("./encode-worker.js");
+    worker = new Worker("./encode-worker.js?v=light2");
     worker.onerror = failed;
     worker.onmessage = ({ data }) => {
       try {
@@ -348,7 +374,25 @@ $("save").onclick = () => {
     $("progress").value = 0;
     $("progress").hidden = false;
     $("exportStatus").textContent = "애니메이션을 만드는 중…";
-    worker.postMessage({ type: "start", format, width: w, height: h, fps });
+    // Include the developed colors even when frame zero is mostly monochrome.
+    let sample;
+    if (format === "gif") {
+      const sw = 240,
+        sh = Math.round((sw * h) / w);
+      const sheet = document.createElement("canvas");
+      sheet.width = sw * 2;
+      sheet.height = sh * 2;
+      const sc = sheet.getContext("2d", { willReadFrequently: true });
+      [0, 0.26, 0.54, 0.82].forEach((phase, i) => {
+        frame(buffer, back, state, phase);
+        sc.drawImage(buffer, (i % 2) * sw, Math.floor(i / 2) * sh, sw, sh);
+      });
+      sample = sc.getImageData(0, 0, sheet.width, sheet.height).data.buffer;
+    }
+    worker.postMessage(
+      { type: "start", format, width: w, height: h, fps, sample },
+      sample ? [sample] : [],
+    );
   } catch (error) {
     failed(error);
   }

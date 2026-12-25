@@ -518,3 +518,41 @@ summary img {
 .gold {
   box-shadow: 0 2px 6px #33475515;
 }
+.processes {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr 1.1fr 0.85fr;
+  padding: 3px;
+  background: #e3e7e8;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  gap: 2px;
+}
+.processes button {
+  min-height: 34px;
+  font-size: 12px;
+  padding: 3px;
+  color: var(--muted);
+  border-radius: 4px;
+}
+.processes button[aria-pressed="true"] {
+  background: #344953;
+  color: white;
+  box-shadow: 0 1px 3px #14202733;
+}
+.layout-label {
+  margin: 15px 0 6px;
+}
+
+.caption-switch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  cursor: pointer;
+}
+.caption-switch input {
+  accent-color: #425b69;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}

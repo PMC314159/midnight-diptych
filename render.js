@@ -1,3 +1,4 @@
+import { develop, windowLight } from "./develop.js?v=light2";
 export const W = 1440;
 const MARGIN = 36;
 const PANEL_W = (W - MARGIN * 3) / 2;
@@ -9,10 +10,10 @@ export function heightFor(layout) {
 export const themes = [
   {
     id: "blue",
-    name: "청회색",
-    matte: "#202b35",
+    name: "원화색",
+    matte: "#adb5bd",
     tint: [12, 23, 32],
-    saturation: 0.66,
+    saturation: 1.05,
     contrast: 0.91,
   },
   {
@@ -20,7 +21,7 @@ export const themes = [
     name: "은회색",
     matte: "#25282c",
     tint: [16, 18, 21],
-    saturation: 0.06,
+    saturation: 0.25,
     contrast: 0.93,
   },
   {
@@ -93,7 +94,7 @@ function scene(images, state) {
         p.w,
         p.h,
       );
-    grade(c, p, theme);
+    if (theme.id !== "blue") grade(c, p, theme);
   });
   scenes.set(key, canvas);
   return canvas;
@@ -133,17 +134,53 @@ function label(c, p, person) {
 }
 export function makeBase(images, state, width = W) {
   const h = heightFor(state.layout),
-    base = surface(width, Math.round((width * h) / W)),
-    c = base.getContext("2d");
-  c.scale(width / W, base.height / h);
-  c.imageSmoothingQuality = "high";
-  c.drawImage(scene(images, state), 0, 0);
-  panels(h).forEach((p, i) => {
-    c.save();
-    label(c, p, state.people[i]);
-    c.restore();
-  });
-  return base;
+    height = Math.round((width * h) / W);
+  const color = surface(width, height),
+    ctx = color.getContext("2d");
+  ctx.scale(width / W, height / h);
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(scene(images, state), 0, 0);
+  if (state.process === "still") {
+    if (state.captions)
+      panels(h).forEach((p, i) => {
+        ctx.save();
+        label(ctx, p, state.people[i]);
+        ctx.restore();
+      });
+    return { color };
+  }
+  const mono = surface(width, height),
+    mc = mono.getContext("2d", { willReadFrequently: true });
+  mc.scale(width / W, height / h);
+  mc.fillStyle = themes.find((t) => t.id === state.theme).matte;
+  mc.fillRect(0, 0, W, h);
+  const src = scene(images, state);
+  for (const p of panels(h)) {
+    mc.drawImage(src, p.x, p.y, p.w, p.h, p.x, p.y, p.w, p.h);
+    const tile = mc.getImageData(
+      Math.round((p.x * width) / W),
+      Math.round((p.y * height) / h),
+      Math.round((p.w * width) / W),
+      Math.round((p.h * height) / h),
+    );
+    const a = tile.data;
+    for (let j = 0; j < a.length; j += 4) {
+      const gray = (a[j] * 0.24 + a[j + 1] * 0.63 + a[j + 2] * 0.13) * 0.76 + 9;
+      a[j] = gray;
+      a[j + 1] = gray + 1;
+      a[j + 2] = gray + 3;
+    }
+    mc.putImageData(
+      tile,
+      Math.round((p.x * width) / W),
+      Math.round((p.y * height) / h),
+    );
+  }
+  return {
+    color,
+    mono,
+    lightLayer: state.process === "window" ? surface(width, height) : null,
+  };
 }
 let seed = 5749;
 const random = () =>
@@ -158,12 +195,18 @@ const motes = Array.from({ length: 120 }, () => ({
 const tau = Math.PI * 2;
 export function frame(canvas, base, state, phase) {
   const c = canvas.getContext("2d");
-  c.drawImage(base, 0, 0, canvas.width, canvas.height);
-  if (state.effect === "none" || !state.density) return;
+
   const h = heightFor(state.layout);
   c.save();
   c.scale(canvas.width / W, canvas.height / h);
-  const count = Math.round((motes.length * state.density) / 100);
+  if (state.process === "window")
+    windowLight(c, base, state, phase, panels(h), W, h);
+  else if (base.mono) develop(c, base, state, phase, panels(h), W, h);
+  else c.drawImage(base.color, 0, 0, W, h);
+  const count =
+    state.effect === "none"
+      ? 0
+      : Math.round((motes.length * state.density) / 100);
   for (const [side, p] of panels(h).entries()) {
     c.save();
     c.beginPath();

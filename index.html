@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#e9ecee" />
     <title>자정의 시간 · 페어틀 작업실</title>
     <link rel="icon" href="./assets/mark.svg" />
-    <link rel="stylesheet" href="./style.css?v=still2" />
+    <link rel="stylesheet" href="./style.css?v=light2" />
   </head>
   <body>
     <header>
@@ -25,13 +25,13 @@
       <section class="stage" aria-labelledby="previewHeading">
         <div class="section-heading">
           <h2 id="previewHeading">미리보기</h2>
-          <span class="dimensions">1440 × 810</span>
+          <span class="dimensions">1440 × 1014</span>
         </div>
         <div class="viewer" id="viewer">
           <canvas
             id="preview"
             width="1440"
-            height="810"
+            height="1014"
             aria-label="정희솔과 이자헌 페어틀 미리보기"
           ></canvas>
           <div id="loading" role="status">일러스트를 불러오는 중…</div>
@@ -60,10 +60,22 @@
         </div>
         <div class="settings">
           <section>
-            <h3>화면 구성</h3>
+            <h3>장면 연출</h3>
+            <div
+              id="processes"
+              class="processes"
+              role="group"
+              aria-label="장면 연출"
+            >
+              <button value="window">창빛</button>
+              <button value="loupe">필름 루페</button>
+              <button value="slide">슬라이드</button>
+              <button value="still">스틸</button>
+            </div>
+            <label class="layout-label" for="layout">구도</label>
             <select id="layout" aria-label="화면 구성">
-              <option value="still">영화 스틸 · 인물 클로즈업</option>
-              <option value="full">원화 전체 · 세로 초상</option>
+              <option value="full">원화 전체</option>
+              <option value="still">인물 클로즈업</option>
             </select>
             <h3 class="tone-title">색감</h3>
             <div
@@ -89,6 +101,10 @@
           </section>
           <section class="people">
             <h3>인물 설정</h3>
+            <label class="caption-switch"
+              ><input type="checkbox" id="captions" />작품에 이름과 대사
+              표시</label
+            >
             <div id="people"></div>
           </section>
         </div>
@@ -125,10 +141,10 @@
       ><canvas
         id="largeCanvas"
         width="1440"
-        height="810"
+        height="1014"
         aria-label="페어틀 확대 미리보기"
       ></canvas>
     </dialog>
-    <script type="module" src="./app.js?v=still2"></script>
+    <script type="module" src="./app.js?v=light2"></script>
   </body>
 </html>
