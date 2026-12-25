@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#10131e"><title>자정의 시간 · 페어틀 작업실</title>
+  <link rel="icon" href="./assets/star.svg"><link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header><div class="head-inner">
+  <div class="brand"><img src="./assets/star.svg" alt="" width="41" height="41"><h1>자정의 시간</h1><span class="brand-sub">페어틀 작업실</span></div>
+  <button class="gold" id="openExport" disabled><i data-icon="download"></i>내보내기</button>
+</div></header>
+<main>
+  <section class="stage" aria-labelledby="previewHeading">
+    <div class="section-heading"><h2 id="previewHeading">미리보기</h2><span class="dimensions">1200 × 840</span></div>
+    <div class="viewer" id="viewer"><canvas id="preview" width="1200" height="840" aria-label="정희솔과 이자헌 페어틀 미리보기"></canvas><div id="loading" role="status">일러스트를 불러오는 중…</div></div>
+    <div class="transport"><button id="play" class="icon-btn" aria-label="일시 정지"><i data-icon="pause"></i></button><output id="clock">0:00</output><input type="range" id="seek" min="0" max="6000" value="0" aria-label="재생 위치"><span id="endTime">0:06</span><span class="divider"></span><button id="expand" class="icon-btn" aria-label="작품 크게 보기"><i data-icon="expand"></i></button></div>
+  </section>
+  <aside aria-labelledby="settingsHeading">
+    <div class="section-heading"><h2 id="settingsHeading">프레임 설정</h2><i data-icon="sliders"></i></div>
+    <div class="settings">
+      <section><h3>프레임 디자인</h3><div class="themes" id="themes" role="group" aria-label="프레임 디자인"></div></section>
+      <section><h3>빛 효과</h3><div class="effects" id="effects" role="group" aria-label="빛 효과"></div>
+        <div class="range-label"><label for="density">반짝임 밀도</label><output id="densityValue" for="density"></output></div><input type="range" id="density" min="0" max="100" step="5">
+      </section>
+      <section class="people"><h3>인물 설정</h3><div id="people"></div></section>
+    </div>
+  </aside>
+</main>
+<dialog id="exportDialog"><div class="dialog-head"><h2>작품 내보내기</h2><button class="icon-btn" id="closeExport" aria-label="닫기"><i data-icon="close"></i></button></div>
+  <label for="format">저장 형식</label><select id="format"><option value="mp4">MP4 동영상</option><option value="gif">GIF 애니메이션</option></select>
+  <label for="duration">재생 길이</label><select id="duration"><option value="4">4초</option><option value="6" selected>6초</option><option value="8">8초</option></select>
+  <p id="exportSpec"></p><progress id="progress" max="100" value="0" hidden></progress><div id="exportStatus" role="status"></div><button class="gold full" id="save"><i data-icon="download"></i>파일 저장</button><a id="downloadAgain" hidden>파일 다시 받기</a>
+</dialog>
+<dialog class="large-view" id="largeView"><button class="icon-btn" id="closeLarge" aria-label="크게 보기 닫기"><i data-icon="close"></i></button><canvas id="largeCanvas" width="1200" height="840" aria-label="페어틀 확대 미리보기"></canvas></dialog>
+<script type="module" src="./app.js"></script>
+</body></html>
