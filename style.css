@@ -635,3 +635,12 @@ main {
     width: min(100%, max(235px, calc((100svh - 205px) * 9 / 16)));
   }
 }
+#border {
+  display: grid;
+  grid-template-columns: 1.2fr 1.2fr 1.06fr 0.7fr;
+}
+#border button {
+  padding-inline: 2px;
+  font-size: 12px;
+  white-space: nowrap;
+}

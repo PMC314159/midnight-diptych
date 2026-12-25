@@ -1,7 +1,8 @@
+import { drawBorder } from "./borders.js?v=border1";
 export const W = 1080,
   H = 1920,
   GIF_WIDTH = 720;
-const margin = 48,
+const margin = 72,
   height = (H - margin * 3) / 2;
 export const characters = [
   {
@@ -43,6 +44,7 @@ export function makeBase(images, state, width = W) {
       centerY: y + height * (right ? 0.44 : 0.4),
     };
   });
+  drawBorder(c, state.border, W, H);
   return { canvas, slots };
 }
 function ease(t) {

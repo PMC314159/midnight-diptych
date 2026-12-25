@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#e9ecee" />
     <title>자정의 시간 · 페어틀 작업실</title>
     <link rel="icon" href="./assets/mark.svg" />
-    <link rel="stylesheet" href="./style.css?v=diagonal1" />
+    <link rel="stylesheet" href="./style.css?v=border1" />
   </head>
   <body>
     <header>
@@ -62,7 +62,14 @@
         </div>
         <div class="settings">
           <section>
-            <h3>위쪽에 놓을 인물</h3>
+            <h3>테두리</h3>
+            <div
+              id="border"
+              class="choices"
+              role="group"
+              aria-label="테두리"
+            ></div>
+            <h3 class="tone-title">위쪽에 놓을 인물</h3>
             <div
               id="order"
               class="choices"
@@ -122,6 +129,6 @@
         aria-label="페어틀 확대 미리보기"
       ></canvas>
     </dialog>
-    <script type="module" src="./app.js?v=diagonal1"></script>
+    <script type="module" src="./app.js?v=border1"></script>
   </body>
 </html>

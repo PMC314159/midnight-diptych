@@ -1,3 +1,4 @@
+import { borders } from "./borders.js?v=border1";
 import {
   W,
   H,
@@ -5,7 +6,7 @@ import {
   characters,
   makeBase,
   frame,
-} from "./poster.js?v=diagonal1";
+} from "./poster.js?v=border1";
 const $ = (id) => document.getElementById(id);
 const glyphs = {
   download:
@@ -30,6 +31,7 @@ document
 const storageKey = "midnight-diptych-diagonal-v1";
 const state = {
   top: 0,
+  border: "twin",
   display: "sequence",
   duration: 6,
   people: characters.map(({ name, quote }) => ({ name, quote })),
@@ -39,6 +41,7 @@ try {
   const old = JSON.parse(
     saved || localStorage.getItem("midnight-diptych-v2") || "{}",
   );
+  if (borders.some(([key]) => key === old.border)) state.border = old.border;
   if (old.top === 1) state.top = 1;
   if (["sequence", "both", "off"].includes(old.display))
     state.display = old.display;
@@ -127,6 +130,20 @@ function setChoices(group, key, decode) {
   }
   mark(group, key);
 }
+for (const [value, title] of borders) {
+  const button = document.createElement("button");
+  button.value = value;
+  button.textContent = title;
+  $("border").append(button);
+}
+for (const button of $("border").children) {
+  button.onclick = () => {
+    state.border = button.value;
+    mark("border", "border");
+    change(true);
+  };
+}
+mark("border", "border");
 setChoices("order", "top", Number);
 setChoices("display", "display", String);
 state.people.forEach((person, i) => {
@@ -247,7 +264,7 @@ $("save").onclick = () => {
       "저장 중 오류가 발생했어요. 다시 시도해 주세요.";
   }
   try {
-    worker = new Worker("./encode-worker.js?v=diagonal1");
+    worker = new Worker("./encode-worker.js?v=border1");
     worker.onerror = failed;
     worker.onmessage = ({ data }) => {
       try {
