@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#e9ecee" />
     <title>자정의 시간 · 페어틀 작업실</title>
     <link rel="icon" href="./assets/mark.svg" />
-    <link rel="stylesheet" href="./style.css?v=light2" />
+    <link rel="stylesheet" href="./style.css?v=diagonal1" />
   </head>
   <body>
     <header>
@@ -24,17 +24,19 @@
     <main>
       <section class="stage" aria-labelledby="previewHeading">
         <div class="section-heading">
-          <h2 id="previewHeading">미리보기</h2>
-          <span class="dimensions">1440 × 1014</span>
+          <h2 id="previewHeading">대각선 페어틀</h2>
+          <span class="dimensions">1080 × 1920</span>
         </div>
-        <div class="viewer" id="viewer">
-          <canvas
-            id="preview"
-            width="1440"
-            height="1014"
-            aria-label="정희솔과 이자헌 페어틀 미리보기"
-          ></canvas>
-          <div id="loading" role="status">일러스트를 불러오는 중…</div>
+        <div class="paper-stage">
+          <div class="viewer" id="viewer">
+            <canvas
+              id="preview"
+              width="1080"
+              height="1920"
+              aria-label="정희솔과 이자헌 페어틀 미리보기"
+            ></canvas>
+            <div id="loading" role="status">일러스트를 불러오는 중…</div>
+          </div>
         </div>
         <div class="transport">
           <button id="play" class="icon-btn" aria-label="일시 정지">
@@ -55,58 +57,33 @@
       </section>
       <aside aria-labelledby="settingsHeading">
         <div class="section-heading">
-          <h2 id="settingsHeading">장면 편집</h2>
+          <h2 id="settingsHeading">대화 편집</h2>
           <i data-icon="sliders"></i>
         </div>
         <div class="settings">
           <section>
-            <h3>장면 연출</h3>
+            <h3>위쪽에 놓을 인물</h3>
             <div
-              id="processes"
-              class="processes"
+              id="order"
+              class="choices"
               role="group"
-              aria-label="장면 연출"
+              aria-label="위쪽에 놓을 인물"
             >
-              <button value="window">창빛</button>
-              <button value="loupe">필름 루페</button>
-              <button value="slide">슬라이드</button>
-              <button value="still">스틸</button>
+              <button value="0">이자헌</button><button value="1">정희솔</button>
             </div>
-            <label class="layout-label" for="layout">구도</label>
-            <select id="layout" aria-label="화면 구성">
-              <option value="full">원화 전체</option>
-              <option value="still">인물 클로즈업</option>
-            </select>
-            <h3 class="tone-title">색감</h3>
+            <h3 class="tone-title">메시지 표시</h3>
             <div
-              class="themes"
-              id="themes"
+              id="display"
+              class="choices"
               role="group"
-              aria-label="색감"
-            ></div>
-          </section>
-          <section>
-            <h3>빛 효과</h3>
-            <div
-              class="effects"
-              id="effects"
-              role="group"
-              aria-label="빛 효과"
-            ></div>
-            <div class="range-label">
-              <label for="density">빛의 밀도</label
-              ><output id="densityValue" for="density"></output>
-            </div>
-            <input type="range" id="density" min="0" max="100" step="5" />
-          </section>
-          <section class="people">
-            <h3>인물 설정</h3>
-            <label class="caption-switch"
-              ><input type="checkbox" id="captions" />작품에 이름과 대사
-              표시</label
+              aria-label="메시지 표시"
             >
-            <div id="people"></div>
+              <button value="sequence">차례로</button
+              ><button value="both">함께</button
+              ><button value="off">숨김</button>
+            </div>
           </section>
+          <div id="people"></div>
         </div>
       </aside>
     </main>
@@ -140,11 +117,11 @@
         <i data-icon="close"></i></button
       ><canvas
         id="largeCanvas"
-        width="1440"
-        height="1014"
+        width="1080"
+        height="1920"
         aria-label="페어틀 확대 미리보기"
       ></canvas>
     </dialog>
-    <script type="module" src="./app.js?v=light2"></script>
+    <script type="module" src="./app.js?v=diagonal1"></script>
   </body>
 </html>

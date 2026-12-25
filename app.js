@@ -1,11 +1,11 @@
 import {
   W,
-  heightFor,
-  themes,
+  H,
+  GIF_WIDTH,
+  characters,
   makeBase,
   frame,
-  thumbnail,
-} from "./render.js?v=light2";
+} from "./poster.js?v=diagonal1";
 const $ = (id) => document.getElementById(id);
 const glyphs = {
   download:
@@ -15,10 +15,6 @@ const glyphs = {
   expand: '<path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/>',
   sliders:
     '<path d="M3 7h6m5 0h7M3 17h10m5 0h3"/><circle cx="11.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/>',
-  fall: '<path d="m13 3 1.5 4.5L19 9l-4.5 1.5L13 15l-1.5-4.5L7 9l4.5-1.5zM8 14l-3 4m7-1-3 4"/>',
-  glow: '<path d="m10 4 2 5 5 2-5 2-2 5-2-5-5-2 5-2zm8 10 1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z"/>',
-  none: '<circle cx="12" cy="12" r="7.5"/><path d="m7 17 10-10"/>',
-  down: '<path d="m6 9 6 6 6-6"/>',
   close: '<path d="m6 6 12 12M18 6 6 18"/>',
 };
 function icon(key) {
@@ -31,71 +27,36 @@ function icon(key) {
 document
   .querySelectorAll("[data-icon]")
   .forEach((i) => (i.outerHTML = icon(i.dataset.icon)));
-const effects = [
-  ["fall", "빛가루"],
-  ["glow", "잔광"],
-  ["none", "없음"],
-];
-const originals = ["정희솔", "이자헌"],
-  paths = ["./assets/heesol.png", "./assets/jaheon.png"];
+const storageKey = "midnight-diptych-diagonal-v1";
 const state = {
-  theme: "blue",
-  process: "window",
-  captions: false,
-  layout: "full",
-  effect: "fall",
-  density: 35,
+  top: 0,
+  display: "sequence",
   duration: 6,
-  people: originals.map((name) => ({ name, quote: "" })),
+  people: characters.map(({ name, quote }) => ({ name, quote })),
 };
-const storageKey = "midnight-diptych-v2";
 try {
   const saved = localStorage.getItem(storageKey);
   const old = JSON.parse(
-    saved || localStorage.getItem("midnight-diptych-v1") || "{}",
+    saved || localStorage.getItem("midnight-diptych-v2") || "{}",
   );
-  if (saved && ["window", "loupe", "slide", "still"].includes(old.process))
-    state.process = old.process;
-  if (saved && ["still", "full"].includes(old.layout))
-    state.layout = old.layout;
-  if (saved && typeof old.captions === "boolean") state.captions = old.captions;
-  if (themes.some((t) => t.id === old.theme)) state.theme = old.theme;
-  if (effects.some(([id]) => id === old.effect)) state.effect = old.effect;
-  if (Number.isFinite(old.density))
-    state.density = Math.max(0, Math.min(100, old.density));
+  if (old.top === 1) state.top = 1;
+  if (["sequence", "both", "off"].includes(old.display))
+    state.display = old.display;
   if ([4, 6, 8].includes(old.duration)) state.duration = old.duration;
   state.people.forEach((p, i) => {
-    for (const [key, max] of [
-      ["name", 12],
-      ["quote", 32],
-    ])
-      if (typeof old.people?.[i]?.[key] === "string")
-        p[key] = old.people[i][key].slice(0, max);
+    const existing = old.people?.[saved ? i : 1 - i];
+    if (typeof existing?.name === "string") p.name = existing.name.slice(0, 12);
+    if (typeof existing?.quote === "string" && (saved || existing.quote.trim()))
+      p.quote = existing.quote.slice(0, 48);
   });
 } catch {}
 let base,
   images = [],
   playing = !matchMedia("(prefers-reduced-motion: reduce)").matches,
-  phase = 0,
+  phase = playing ? 0 : 0.7,
   last = 0,
   raf = 0;
 const preview = $("preview");
-function syncSize() {
-  const h = heightFor(state.layout);
-  preview.width = W;
-  preview.height = h;
-  $("largeCanvas").width = W;
-  $("largeCanvas").height = h;
-  $("viewer").style.aspectRatio = W + "/" + h;
-  document.querySelector(".dimensions").textContent = W + " × " + h;
-  $("layout").value = state.layout;
-  spec();
-}
-$("layout").onchange = (e) => {
-  state.layout = e.target.value;
-  syncSize();
-  change(true);
-};
 function persist() {
   try {
     localStorage.setItem(storageKey, JSON.stringify(state));
@@ -152,99 +113,52 @@ $("expand").onclick = () => {
 $("closeLarge").onclick = () => $("largeView").close();
 function mark(group, key) {
   for (const b of $(group).children)
-    b.setAttribute("aria-pressed", String(b.value === state[key]));
+    b.setAttribute("aria-pressed", String(b.value === String(state[key])));
 }
-for (const button of $("processes").children) {
-  button.onclick = () => {
-    state.process = button.value;
-    phase = 0;
-    last = 0;
-    mark("processes", "process");
-    change(true);
-  };
+function setChoices(group, key, decode) {
+  for (const b of $(group).children) {
+    b.onclick = () => {
+      state[key] = decode(b.value);
+      mark(group, key);
+      phase = playing ? 0 : 0.7;
+      last = 0;
+      change(key === "top");
+    };
+  }
+  mark(group, key);
 }
-mark("processes", "process");
-$("captions").checked = state.captions;
-$("captions").onchange = (e) => {
-  state.captions = e.target.checked;
-  change(true);
-};
-for (const theme of themes) {
-  const b = document.createElement("button");
-  b.className = "theme";
-  b.value = theme.id;
-  const c = document.createElement("canvas");
-  c.setAttribute("aria-hidden", "true");
-  thumbnail(c, theme, images);
-  b.append(c, theme.name);
-  b.onclick = () => {
-    state.theme = b.value;
-    mark("themes", "theme");
-    change(true);
-  };
-  $("themes").append(b);
-}
-for (const [id, name] of effects) {
-  const b = document.createElement("button");
-  b.className = "effect";
-  b.value = id;
-  b.innerHTML = icon(id) + name;
-  b.onclick = () => {
-    state.effect = id;
-    mark("effects", "effect");
-    density();
-    change();
-  };
-  $("effects").append(b);
-}
-function density() {
-  $("density").disabled = state.effect === "none";
-  $("density").value = state.density;
-  $("densityValue").textContent = state.density + "%";
-  $("density").style.setProperty("--fill", state.density + "%");
-}
-$("density").oninput = (e) => {
-  state.density = Number(e.target.value);
-  density();
-  change();
-};
-mark("themes", "theme");
-mark("effects", "effect");
-density();
+setChoices("order", "top", Number);
+setChoices("display", "display", String);
 state.people.forEach((person, i) => {
-  const d = document.createElement("details");
-  d.innerHTML =
-    '<summary><img alt=""><span></span>' +
-    icon("down") +
-    '</summary><div class="fields"></div>';
-  d.querySelector("img").src = paths[i];
-  const caption = d.querySelector("summary span");
-  caption.textContent = person.name || originals[i];
-  for (const [key, desc, max] of [
-    ["name", "이름", 12],
-    ["quote", "대사", 32],
+  const section = document.createElement("section");
+  const header = document.createElement("h3"),
+    avatar = new Image();
+  avatar.src = characters[i].src;
+  avatar.alt = "";
+  header.append(avatar, characters[i].name);
+  section.append(header);
+  for (const [key, title, max] of [
+    ["name", "보낸 사람", 12],
+    ["quote", "메시지", 48],
   ]) {
-    const input = document.createElement("input"),
-      label = document.createElement("label");
+    const label = document.createElement("label"),
+      input = document.createElement("input");
     input.type = "text";
     input.id = key + i;
-    input.maxLength = max;
     input.value = person[key];
+    input.maxLength = max;
     input.placeholder =
-      key === "quote" ? "대사 입력 (선택)" : "비우면 이름 숨김";
-    input.autocomplete = "off";
+      key === "quote" ? "비우면 여백으로 남아요" : "이름 숨김";
     label.htmlFor = input.id;
-    label.textContent = desc;
+    label.textContent = title;
     input.oninput = () => {
       person[key] = input.value;
-      state.captions = true;
-      $("captions").checked = true;
-      caption.textContent = person.name || originals[i];
-      change(true);
+      persist();
+      paint();
     };
-    d.querySelector(".fields").append(label, input);
+    section.append(label, input);
   }
-  $("people").append(d);
+  $("people").append(section);
 });
 let worker = null,
   downloadUrl = "",
@@ -257,11 +171,11 @@ function syncDuration() {
 }
 function spec() {
   const mp4 = $("format").value === "mp4",
-    w = mp4 ? W : 960;
+    w = mp4 ? W : GIF_WIDTH;
   $("exportSpec").textContent =
     w +
     " × " +
-    Math.round((heightFor(state.layout) * w) / W) +
+    Math.round((H * w) / W) +
     (mp4 ? " px · 25 fps" : " px · 12.5 fps · 무한 반복");
 }
 function clearDownload() {
@@ -315,8 +229,8 @@ $("save").onclick = () => {
   clearDownload();
   busy(true);
   const format = $("format").value,
-    w = format === "mp4" ? W : 960,
-    h = Math.round((w * heightFor(state.layout)) / W);
+    w = format === "mp4" ? W : GIF_WIDTH,
+    h = Math.round((w * H) / W);
   const fps = format === "mp4" ? 25 : 12.5,
     total = state.duration * fps;
   const buffer = document.createElement("canvas");
@@ -333,7 +247,7 @@ $("save").onclick = () => {
       "저장 중 오류가 발생했어요. 다시 시도해 주세요.";
   }
   try {
-    worker = new Worker("./encode-worker.js?v=light2");
+    worker = new Worker("./encode-worker.js?v=diagonal1");
     worker.onerror = failed;
     worker.onmessage = ({ data }) => {
       try {
@@ -345,11 +259,7 @@ $("save").onclick = () => {
           downloadUrl = URL.createObjectURL(blob);
           const link = $("downloadAgain");
           link.href = downloadUrl;
-          link.download =
-            "자정의 시간-" +
-            themes.find((t) => t.id === state.theme).name +
-            "." +
-            format;
+          link.download = "자정의 시간-대각선 대화." + format;
           link.hidden = false;
           link.click();
           cleanWorker();
@@ -374,7 +284,7 @@ $("save").onclick = () => {
     $("progress").value = 0;
     $("progress").hidden = false;
     $("exportStatus").textContent = "애니메이션을 만드는 중…";
-    // Include the developed colors even when frame zero is mostly monochrome.
+    // Sample the illustrations and both messages for the shared GIF palette.
     let sample;
     if (format === "gif") {
       const sw = 240,
@@ -397,23 +307,22 @@ $("save").onclick = () => {
     failed(error);
   }
 };
-syncSize();
+spec();
 syncDuration();
 playback();
 try {
   images = await Promise.all(
-    paths.map(
-      (src) =>
-        new Promise((resolve, reject) => {
-          const img = new Image();
-          img.onload = () => resolve(img);
-          img.onerror = reject;
-          img.src = src;
-        }),
-    ),
-  );
-  themes.forEach((t, i) =>
-    thumbnail($("themes").children[i].querySelector("canvas"), t, images),
+    characters
+      .map(({ src }) => src)
+      .map(
+        (src) =>
+          new Promise((resolve, reject) => {
+            const img = new Image();
+            img.onload = () => resolve(img);
+            img.onerror = reject;
+            img.src = src;
+          }),
+      ),
   );
   base = makeBase(images, state);
   $("loading").hidden = true;

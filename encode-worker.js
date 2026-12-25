@@ -1,5 +1,22 @@
 let written = 0;
 let format, width, height, encoder, gifTools, palette, fps;
+let previousPixels,
+  pendingIndices,
+  pendingFrames = 0;
+function identical(a, b) {
+  if (!b || a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+  return true;
+}
+function flushGifFrame() {
+  if (!pendingFrames) return;
+  encoder.writeFrame(pendingIndices, width, height, {
+    palette: written++ === 0 ? palette : undefined,
+    delay: (pendingFrames * 1000) / fps,
+    repeat: 0,
+  });
+  pendingFrames = 0;
+}
 self.onmessage = async ({ data }) => {
   try {
     if (data.type === "start") {
@@ -28,13 +45,13 @@ self.onmessage = async ({ data }) => {
       const rgba = new Uint8Array(data.buffer);
       if (format === "mp4") encoder.addFrameRgba(rgba);
       else {
-        const first = written++ === 0;
-        const indices = gifTools.applyPalette(rgba, palette, "rgb565");
-        encoder.writeFrame(indices, width, height, {
-          palette: first ? palette : undefined,
-          delay: 1000 / fps,
-          repeat: 0,
-        });
+        const pixels = new Uint32Array(data.buffer);
+        if (!identical(pixels, previousPixels)) {
+          flushGifFrame();
+          pendingIndices = gifTools.applyPalette(rgba, palette, "rgb565");
+          previousPixels = pixels;
+        }
+        pendingFrames++;
       }
       postMessage({ type: "ready" });
     } else if (data.type === "finish") {
@@ -44,6 +61,7 @@ self.onmessage = async ({ data }) => {
         bytes = encoder.FS.readFile(encoder.outputFilename);
         encoder.delete();
       } else {
+        flushGifFrame();
         encoder.finish();
         bytes = encoder.bytes();
       }
