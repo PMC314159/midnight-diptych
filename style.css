@@ -97,8 +97,8 @@ h3 {
   border-radius: 12px;
 }
 .viewer {
-  --ratio: 0.8;
-  --aspect: 4/5;
+  --ratio: 0.5625;
+  --aspect: 9/16;
   position: relative;
   width: min(100%, max(218px, calc((100svh - 202px) * var(--ratio))));
   aspect-ratio: var(--aspect);
@@ -299,7 +299,7 @@ progress {
   color: var(--accent);
 }
 .large-view {
-  --ratio: 0.8;
+  --ratio: 0.5625;
   width: min(94vw, calc(94dvh * var(--ratio)));
   max-width: none;
   padding: 0;

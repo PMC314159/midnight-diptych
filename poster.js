@@ -1,4 +1,4 @@
-import { drawBorder, ease, drawTitleOrbit } from "./borders.js?v=hour2";
+import { drawBorder, ease, drawTitleOrbit } from "./borders.js?v=hour3";
 
 export const W = 1080,
   GIF_WIDTH = 720;
@@ -8,11 +8,19 @@ export const characters = [
   { src: "./assets/jaheon-white.png" },
 ];
 
-function composition(layout) {
-  const extra = layouts[layout] - W;
+function composition(h) {
+  const inset = Math.max(57, Math.round(h * 0.038));
+  const jaheonHeight = Math.round(h * 0.46);
+  const heesolHeight = Math.round(jaheonHeight * 0.88);
+  const heesolY = h - inset - heesolHeight;
   return {
-    floor: 1009 + extra * 0.72,
-    wordmarkY: 451 + extra * 0.72,
+    inset,
+    portraits: [
+      { y: heesolY, height: heesolHeight },
+      { y: inset, height: jaheonHeight },
+    ],
+    titleY: (inset + jaheonHeight + heesolY) / 2,
+    titleScale: Math.min(1, h / 1440),
   };
 }
 
@@ -27,21 +35,14 @@ export function makeBase(images, state, width = W) {
   c.scale(width / W, width / W);
   c.imageSmoothingQuality = "high";
 
-  const { floor } = composition(state.layout);
-  const heights = [700, 818];
-  const widths = images.map(
-    (image, i) => (heights[i] * image.naturalWidth) / image.naturalHeight,
-  );
-  const side = 57;
+  const { inset, portraits } = composition(h);
   c.globalCompositeOperation = "multiply";
-  c.drawImage(
-    images[1],
-    W - side - widths[1],
-    floor - 16 - heights[1],
-    widths[1],
-    heights[1],
-  );
-  c.drawImage(images[0], side, floor - heights[0], widths[0], heights[0]);
+  images.forEach((image, index) => {
+    const { y, height } = portraits[index];
+    const artWidth = (height * image.naturalWidth) / image.naturalHeight;
+    const x = index === 0 ? inset : W - inset - artWidth;
+    c.drawImage(image, x, y, artWidth, height);
+  });
   return canvas;
 }
 
@@ -56,7 +57,9 @@ export function frame(canvas, base, state, phase) {
   drawBorder(c, state.border, W, 1920, phase);
   c.restore();
 
-  c.translate(W / 2 + 36, composition(state.layout).wordmarkY);
+  const { titleY, titleScale } = composition(h);
+  c.translate(W / 2, titleY);
+  c.scale(titleScale, titleScale);
   drawTitleOrbit(c, phase);
   const alpha = ease((phase - 0.16) / 0.17) * (1 - ease((phase - 0.92) / 0.08));
   c.globalAlpha = alpha;

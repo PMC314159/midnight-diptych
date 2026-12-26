@@ -1,4 +1,4 @@
-import { borders } from "./borders.js?v=hour2";
+import { borders } from "./borders.js?v=hour3";
 import {
   W,
   layouts,
@@ -6,7 +6,7 @@ import {
   characters,
   makeBase,
   frame,
-} from "./poster.js?v=hour2";
+} from "./poster.js?v=hour3";
 const $ = (id) => document.getElementById(id);
 const glyphs = {
   download:
@@ -26,15 +26,14 @@ function icon(key) {
 document
   .querySelectorAll("[data-icon]")
   .forEach((i) => (i.outerHTML = icon(i.dataset.icon)));
-const storageKey = "midnight-diptych-hour-v2";
-const state = { layout: "square", border: "twin", duration: 6 };
+const storageKey = "midnight-diptych-hour-v3";
+const state = { layout: "wallpaper", border: "twin", duration: 6 };
 try {
+  const saved = localStorage.getItem(storageKey);
   const old = JSON.parse(
-    localStorage.getItem(storageKey) ||
-      localStorage.getItem("midnight-diptych-personnel-v1") ||
-      "{}",
+    saved || localStorage.getItem("midnight-diptych-hour-v2") || "{}",
   );
-  if (Object.hasOwn(layouts, old.layout)) state.layout = old.layout;
+  if (saved && Object.hasOwn(layouts, old.layout)) state.layout = old.layout;
   if (borders.some(([key]) => key === old.border)) state.border = old.border;
   if ([4, 6, 8].includes(old.duration)) state.duration = old.duration;
 } catch {}
@@ -224,7 +223,7 @@ $("save").onclick = () => {
       "저장 중 오류가 발생했어요. 다시 시도해 주세요.";
   }
   try {
-    worker = new Worker("./encode-worker.js?v=hour2");
+    worker = new Worker("./encode-worker.js?v=hour3");
     worker.onerror = failed;
     worker.onmessage = ({ data }) => {
       try {
