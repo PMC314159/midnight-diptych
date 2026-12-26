@@ -1,12 +1,12 @@
-import { borders } from "./borders.js?v=personnel1";
+import { borders } from "./borders.js?v=hour1";
 import {
   W,
-  H,
+  layouts,
   GIF_WIDTH,
   characters,
   makeBase,
   frame,
-} from "./poster.js?v=personnel1";
+} from "./poster.js?v=hour1";
 const $ = (id) => document.getElementById(id);
 const glyphs = {
   download:
@@ -14,8 +14,6 @@ const glyphs = {
   pause: '<path d="M8 5v14m8-14v14" stroke-width="3"/>',
   play: '<path d="m8 5 11 7-11 7z" fill="currentColor" stroke="none"/>',
   expand: '<path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/>',
-  sliders:
-    '<path d="M3 7h6m5 0h7M3 17h10m5 0h3"/><circle cx="11.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/>',
   close: '<path d="m6 6 12 12M18 6 6 18"/>',
 };
 function icon(key) {
@@ -28,28 +26,17 @@ function icon(key) {
 document
   .querySelectorAll("[data-icon]")
   .forEach((i) => (i.outerHTML = icon(i.dataset.icon)));
-const storageKey = "midnight-diptych-personnel-v1";
-const state = {
-  top: 0,
-  border: "twin",
-  display: "sequence",
-  duration: 6,
-  track: "",
-  trackUrl: "",
-};
+const storageKey = "midnight-diptych-hour-v1";
+const state = { layout: "portrait", border: "twin", duration: 6 };
 try {
-  const saved = localStorage.getItem(storageKey);
   const old = JSON.parse(
-    saved || localStorage.getItem("midnight-diptych-diagonal-v1") || "{}",
+    localStorage.getItem(storageKey) ||
+      localStorage.getItem("midnight-diptych-personnel-v1") ||
+      "{}",
   );
+  if (Object.hasOwn(layouts, old.layout)) state.layout = old.layout;
   if (borders.some(([key]) => key === old.border)) state.border = old.border;
-  if (old.top === 1) state.top = 1;
-  if (saved && ["sequence", "both", "off"].includes(old.display))
-    state.display = old.display;
   if ([4, 6, 8].includes(old.duration)) state.duration = old.duration;
-  if (typeof old.track === "string") state.track = old.track.slice(0, 90);
-  if (typeof old.trackUrl === "string")
-    state.trackUrl = old.trackUrl.slice(0, 500);
 } catch {}
 let base,
   images = [],
@@ -116,14 +103,28 @@ function mark(group, key) {
   for (const b of $(group).children)
     b.setAttribute("aria-pressed", String(b.value === String(state[key])));
 }
-function setChoices(group, key, decode) {
+function syncLayout() {
+  const h = layouts[state.layout];
+  for (const canvas of [preview, $("largeCanvas")]) {
+    canvas.width = W;
+    canvas.height = h;
+  }
+  $("viewer").style.setProperty("--aspect", W + "/" + h);
+  $("viewer").style.setProperty("--ratio", W / h);
+  $("largeView").style.setProperty("--ratio", W / h);
+  $("dimensions").textContent = W + " × " + h;
+  spec();
+}
+function setChoices(group, key) {
   for (const b of $(group).children) {
     b.onclick = () => {
-      state[key] = decode(b.value);
+      if (state[key] === b.value) return;
+      state[key] = b.value;
       mark(group, key);
+      if (key === "layout") syncLayout();
       phase = playing ? 0 : 0.7;
       last = 0;
-      change(key === "top");
+      change(key === "layout");
     };
   }
   mark(group, key);
@@ -134,42 +135,8 @@ for (const [value, title] of borders) {
   button.textContent = title;
   $("border").append(button);
 }
-for (const button of $("border").children) {
-  button.onclick = () => {
-    state.border = button.value;
-    mark("border", "border");
-    phase = playing ? 0 : 0.7;
-    last = 0;
-    change();
-  };
-}
-mark("border", "border");
-setChoices("order", "top", Number);
-setChoices("display", "display", String);
-function syncTrackLink() {
-  const anchor = $("listen");
-  anchor.hidden = true;
-  anchor.removeAttribute("href");
-  try {
-    const url = new URL(state.trackUrl);
-    if (url.protocol === "https:" || url.protocol === "http:") {
-      anchor.href = url.href;
-      anchor.hidden = false;
-    }
-  } catch {}
-}
-$("track").value = state.track;
-$("trackUrl").value = state.trackUrl;
-$("track").oninput = (e) => {
-  state.track = e.target.value.trim();
-  change();
-};
-$("trackUrl").oninput = (e) => {
-  state.trackUrl = e.target.value.trim();
-  syncTrackLink();
-  persist();
-};
-syncTrackLink();
+setChoices("border", "border");
+setChoices("layout", "layout");
 let worker = null,
   downloadUrl = "",
   resume = false;
@@ -185,7 +152,7 @@ function spec() {
   $("exportSpec").textContent =
     w +
     " × " +
-    Math.round((H * w) / W) +
+    Math.round((layouts[state.layout] * w) / W) +
     (mp4 ? " px · 25 fps" : " px · 12.5 fps · 무한 반복");
 }
 function clearDownload() {
@@ -240,7 +207,7 @@ $("save").onclick = () => {
   busy(true);
   const format = $("format").value,
     w = format === "mp4" ? W : GIF_WIDTH,
-    h = Math.round((w * H) / W);
+    h = Math.round((w * layouts[state.layout]) / W);
   const fps = format === "mp4" ? 25 : 12.5,
     total = state.duration * fps;
   const buffer = document.createElement("canvas");
@@ -257,7 +224,7 @@ $("save").onclick = () => {
       "저장 중 오류가 발생했어요. 다시 시도해 주세요.";
   }
   try {
-    worker = new Worker("./encode-worker.js?v=personnel1");
+    worker = new Worker("./encode-worker.js?v=hour1");
     worker.onerror = failed;
     worker.onmessage = ({ data }) => {
       try {
@@ -269,7 +236,7 @@ $("save").onclick = () => {
           downloadUrl = URL.createObjectURL(blob);
           const link = $("downloadAgain");
           link.href = downloadUrl;
-          link.download = "자정의 시간-인물 기록." + format;
+          link.download = "Midnight Hour." + format;
           link.hidden = false;
           link.click();
           cleanWorker();
@@ -317,7 +284,7 @@ $("save").onclick = () => {
     failed(error);
   }
 };
-spec();
+syncLayout();
 syncDuration();
 playback();
 try {
@@ -334,6 +301,10 @@ try {
           }),
       ),
   );
+  await Promise.all([
+    document.fonts.load('500 115px "Cormorant Garamond"'),
+    document.fonts.load('italic 500 115px "Cormorant Garamond"'),
+  ]).catch(() => {});
   base = makeBase(images, state);
   $("loading").hidden = true;
   $("openExport").disabled = false;

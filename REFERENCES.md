@@ -1,8 +1,25 @@
 # 자정의 시간 · 디자인 레퍼런스
 
-## 최종 화면에 적용한 방향
+## Midnight Hour 포스터
 
-흰 배경의 새 원화 두 장을 세로 지면에 대각선으로 배치했다. 자헌은 오른쪽 위에서 왼쪽을 보고 희솔은 왼쪽 아래에서 오른쪽을 본다. 맞은편 여백에는 각 인물의 이름, 소속 또는 코드와 짧은 관계 단서를 둔다. 새로 공유한 그래픽 예시에서는 사각별, 점, 열린 타원, 끊긴 가는 선을 골랐다. 테두리가 순서대로 그려진 뒤 인물 기록 아래에 작은 궤도가 나타난다.
+아래쪽에는 서로를 향한 정희솔과 이자헌의 흰 배경 원화를 같은 높이로 나란히 배치했다. 위쪽에는 Midnight Hour와 가는 남색 궤도로 시선을 모으고, 두 인물 사이와 바깥쪽 여백을 살렸다. 겹선 테두리는 애니메이션으로 두르고, 페어명이 떠오를 때 궤도와 별이 순차적으로 나타난다.
+
+첨부한 1~3번 이미지에서는 닫히지 않은 궤도, 선 끝의 사각별, 가는 보조선을 골라 참고했다. 5~6번 예시에서는 그림이 차지하는 면적과 편집 UI가 작품 바깥에서 분리되는 방식을 참고했다.
+
+| 레퍼런스 | 비교한 부분 |
+|---|---|
+| [Pinterest · Pin-stripe](https://guide.pinterest.com/design/pin-stripe/) | 여백을 남기고 한 곳에 선을 모았을 때 생기는 위계 |
+| [Pinterest · 휴대폰 배경화면](https://guide.pinterest.com/design/wallpaper-for-phone-screen-black/) | 잠금화면을 위한 여유와 한 가지 포인트 |
+| [Pinterest · 금박 표지 디자인](https://guide.pinterest.com/design/foiling-book-covers/) | 제목 주위를 얇은 선으로 한 번만 감싸는 구성 |
+| [LOKT · ORION](https://www.lokt.studio/work/orion/) | 궤도와 사각별이 하나의 제목 그래픽으로 모이는 방식 |
+| [Behance · Orbit](https://www.behance.net/gallery/204954763/Orbit-Brand-Identity-Design) | 타원의 경사가 글자에 방향감을 주는 구성 |
+| [Behance · Hitchhiker Orbital](https://www.behance.net/gallery/235327115/Hitchhiker-Orbital-Brand-Identity) | 단순한 궤도와 넓은 여백의 균형 |
+| [두 사람이 나오는 영화 전단 모음](https://note.com/lucid_hippo9324/n/nbfe1837c3b7a?hl=en) | 두 인물 사이 거리와 시선의 방향이 만드는 관계 |
+| [Strelka · 영화 포스터의 여백](https://strelka.co.uk/the-power-of-negative-space-in-film-poster-design/) | 빈 공간으로 제목과 인물의 초점을 잡는 방법 |
+
+| [pado · LP 동영상 페어틀](https://www.postype.com/en/@oceantide/post/23834712) | 장치의 형태를 중심으로 한 영상형과 인물·제목을 중심에 둔 포스터형의 비교 |
+
+X 검색 화면과 첨부 예시 제작자의 프로필은 본문 열람이 제한되었다. 영상형 페어틀은 포스타입 배포 글에 인용된 X 게시물까지 확인했다.
 
 ## 이전 시안에서 검토한 자료
 

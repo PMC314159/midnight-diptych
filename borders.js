@@ -170,16 +170,39 @@ export function drawBorder(c, kind, w, h, phase) {
   c.restore();
 }
 
-export function orbit(c, phase, local) {
+export function drawTitleOrbit(c, phase) {
   c.save();
-  c.lineWidth = 1.6;
-  c.strokeStyle = c.fillStyle = "#414653";
+  c.globalAlpha *= 1 - ease((phase - 0.92) / 0.08);
+  c.lineWidth = 2;
+  c.lineCap = "round";
+  c.strokeStyle = "#475578";
+  c.fillStyle = "#34446a";
   trace(
     c,
-    "M -31 2 C -58 -1 -39 -23 -2 -26 C 31 -30 56 -20 50 -8 C 43 5 12 17 -20 13",
-    ease(local * 1.5),
+    "M -361 14 C -415 -46 -281 -120 -145 -148 C -44 -170 64 -172 154 -156",
+    ease((phase - 0.12) / 0.3),
   );
-  shimmer(c, phase, 0, 1, -23, 13, 7, false);
-  shimmer(c, phase, 0, 3, 32, -23, 5, true);
+  trace(
+    c,
+    "M 224 -137 C 304 -114 379 -68 382 -25 C 389 48 258 118 104 147 C -3 166 -110 174 -196 155",
+    ease((phase - 0.2) / 0.34),
+  );
+  c.strokeStyle = "#8b94a9";
+  c.lineWidth = 1.25;
+  trace(c, "M -365 46 C -341 99 -258 128 -164 132", ease((phase - 0.3) / 0.25));
+  trace(
+    c,
+    "M 262 -149 C 311 -135 343 -117 361 -100",
+    ease((phase - 0.34) / 0.23),
+  );
+  shimmer(c, phase, 0.39, 1, 175, -151, 15, false);
+  shimmer(c, phase, 0.44, 3, -366, 36, 17, false);
+  shimmer(c, phase, 0.52, 5, -222, 150, 20, false);
+  shimmer(c, phase, 0.56, 7, 376, -77, 8, true);
+  c.save();
+  c.globalAlpha *= ease((phase - 0.46) / 0.16);
+  dot(c, -164, 132, 3);
+  dot(c, 215, -140, 3);
+  c.restore();
   c.restore();
 }
