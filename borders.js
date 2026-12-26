@@ -150,7 +150,7 @@ export function drawBorder(c, kind, w, h, phase) {
   const motif = motifs[kind];
   if (!motif) return;
   c.save();
-  c.strokeStyle = c.fillStyle = "#292a32";
+  c.strokeStyle = c.fillStyle = "#fff";
   c.lineWidth = 2;
   c.lineJoin = "round";
   c.lineCap = "round";
@@ -193,14 +193,14 @@ export function drawTitleOrbit(c, phase) {
     [topOrbit, ease((phase - 0.12) / 0.29)],
     [lowerOrbit, travel],
   ]) {
-    c.strokeStyle = "#fff";
+    c.strokeStyle = "#000";
     c.lineWidth = 3.6;
     trace(c, d, progress);
-    c.strokeStyle = "#48587b";
+    c.strokeStyle = "#fff";
     c.lineWidth = 1.65;
     trace(c, d, progress);
   }
-  c.fillStyle = "#34446a";
+  c.fillStyle = "#fff";
   shimmer(c, phase, 0.38, 1, 139, -62, 8, false);
   if (phase >= departure) {
     const { measure, length } = measuredPath(lowerOrbit);
@@ -211,7 +211,7 @@ export function drawTitleOrbit(c, phase) {
       const flash =
         ease((phase - midnightPhase) / 0.035) *
         (1 - ease((phase - midnightPhase - 0.035) / 0.09));
-      c.fillStyle = "#34446a";
+      c.fillStyle = "#fff";
       star(c, x, y, 7 + 5 * flash, false);
     }
   }

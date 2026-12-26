@@ -1,17 +1,30 @@
+import { cutout } from "./portrait-cutout.js?v=night1";
 import {
   drawBorder,
   ease,
   drawTitleOrbit,
   midnightPhase,
-} from "./borders.js?v=hour4";
+} from "./borders.js?v=night1";
 
 export const W = 1080,
   GIF_WIDTH = 720;
 export const layouts = { square: 1080, portrait: 1350, wallpaper: 1920 };
 export const characters = [
-  { src: "./assets/heesol-white.png" },
-  { src: "./assets/jaheon-white.png" },
+  {
+    src: "./assets/heesol-white.png",
+    openings: [
+      [430, 1169],
+      [292, 214],
+      [639, 235],
+      [626, 203],
+      [624, 242],
+    ],
+  },
+  { src: "./assets/jaheon-white.png", openings: [[716, 1084]] },
 ];
+
+const background = "#000";
+const prepared = new WeakMap();
 
 function composition(h) {
   const inset = Math.max(57, Math.round(h * 0.038));
@@ -35,18 +48,19 @@ export function makeBase(images, state, width = W) {
   canvas.width = width;
   canvas.height = (width * h) / W;
   const c = canvas.getContext("2d", { alpha: false });
-  c.fillStyle = "#fff";
+  c.fillStyle = background;
   c.fillRect(0, 0, canvas.width, canvas.height);
   c.scale(width / W, width / W);
   c.imageSmoothingQuality = "high";
 
   const { inset, portraits } = composition(h);
-  c.globalCompositeOperation = "multiply";
   images.forEach((image, index) => {
     const { y, height } = portraits[index];
     const artWidth = (height * image.naturalWidth) / image.naturalHeight;
     const x = index === 0 ? inset : W - inset - artWidth;
-    c.drawImage(image, x, y, artWidth, height);
+    if (!prepared.has(image))
+      prepared.set(image, cutout(image, characters[index].openings));
+    c.drawImage(prepared.get(image), x, y, artWidth, height);
   });
   const mutedY = Math.floor((portraits[0].y * width) / W);
   return { color: canvas, muted: makeMutedPanel(canvas, mutedY), mutedY };
@@ -64,7 +78,7 @@ function makeMutedPanel(canvas, y) {
       0.2126 * pixels.data[i] +
       0.7152 * pixels.data[i + 1] +
       0.0722 * pixels.data[i + 2];
-    const tint = 1 - luma / 255;
+    const tint = Math.max(0, Math.min(luma - 9, 255 - luma)) / 255;
     pixels.data[i] = luma - 4 * tint;
     pixels.data[i + 1] = luma + 2 * tint;
     pixels.data[i + 2] = luma + 12 * tint;
@@ -100,7 +114,7 @@ export function frame(canvas, base, state, phase) {
   c.globalAlpha = alpha;
   c.textAlign = "left";
   c.textBaseline = "alphabetic";
-  c.fillStyle = "#20283d";
+  c.fillStyle = "#fff";
   c.font = '500 62px "Cormorant Garamond", Georgia, serif';
   const first = "Midnight";
   const firstWidth = c.measureText(first).width;
@@ -119,7 +133,7 @@ export function frame(canvas, base, state, phase) {
     c.globalAlpha = alpha * timestamp;
     c.font = '25px "Cormorant Garamond", Georgia, serif';
     c.textAlign = "center";
-    c.fillStyle = "#48587b";
+    c.fillStyle = "#fff";
     c.fillText("00:00", 0, 45);
   }
   c.restore();
@@ -128,7 +142,7 @@ export function frame(canvas, base, state, phase) {
 function label(c, text, x) {
   c.lineJoin = "round";
   c.lineWidth = 3.2;
-  c.strokeStyle = "#ffffffdf";
+  c.strokeStyle = background;
   c.strokeText(text, x, 17);
   c.fillText(text, x, 17);
 }

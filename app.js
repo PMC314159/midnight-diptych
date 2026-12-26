@@ -1,4 +1,4 @@
-import { borders } from "./borders.js?v=hour4";
+import { borders } from "./borders.js?v=night1";
 import {
   W,
   layouts,
@@ -6,7 +6,7 @@ import {
   characters,
   makeBase,
   frame,
-} from "./poster.js?v=hour4";
+} from "./poster.js?v=night1";
 const $ = (id) => document.getElementById(id);
 const glyphs = {
   download:
@@ -223,7 +223,7 @@ $("save").onclick = () => {
       "저장 중 오류가 발생했어요. 다시 시도해 주세요.";
   }
   try {
-    worker = new Worker("./encode-worker.js?v=hour4");
+    worker = new Worker("./encode-worker.js?v=night1");
     worker.onerror = failed;
     worker.onmessage = ({ data }) => {
       try {
