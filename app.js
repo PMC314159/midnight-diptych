@@ -1,4 +1,4 @@
-import { borders } from "./borders.js?v=hour3";
+import { borders } from "./borders.js?v=hour4";
 import {
   W,
   layouts,
@@ -6,7 +6,7 @@ import {
   characters,
   makeBase,
   frame,
-} from "./poster.js?v=hour3";
+} from "./poster.js?v=hour4";
 const $ = (id) => document.getElementById(id);
 const glyphs = {
   download:
@@ -223,7 +223,7 @@ $("save").onclick = () => {
       "저장 중 오류가 발생했어요. 다시 시도해 주세요.";
   }
   try {
-    worker = new Worker("./encode-worker.js?v=hour3");
+    worker = new Worker("./encode-worker.js?v=hour4");
     worker.onerror = failed;
     worker.onmessage = ({ data }) => {
       try {
@@ -269,7 +269,7 @@ $("save").onclick = () => {
       sheet.width = sw * 2;
       sheet.height = sh * 2;
       const sc = sheet.getContext("2d", { willReadFrequently: true });
-      [0, 0.26, 0.54, 0.82].forEach((phase, i) => {
+      [0.06, 0.42, 0.55, 0.78].forEach((phase, i) => {
         frame(buffer, back, state, phase);
         sc.drawImage(buffer, (i % 2) * sw, Math.floor(i / 2) * sh, sw, sh);
       });

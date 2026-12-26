@@ -1,4 +1,9 @@
-import { drawBorder, ease, drawTitleOrbit } from "./borders.js?v=hour3";
+import {
+  drawBorder,
+  ease,
+  drawTitleOrbit,
+  midnightPhase,
+} from "./borders.js?v=hour4";
 
 export const W = 1080,
   GIF_WIDTH = 720;
@@ -43,13 +48,43 @@ export function makeBase(images, state, width = W) {
     const x = index === 0 ? inset : W - inset - artWidth;
     c.drawImage(image, x, y, artWidth, height);
   });
-  return canvas;
+  const mutedY = Math.floor((portraits[0].y * width) / W);
+  return { color: canvas, muted: makeMutedPanel(canvas, mutedY), mutedY };
+}
+
+function makeMutedPanel(canvas, y) {
+  const muted = document.createElement("canvas");
+  muted.width = canvas.width;
+  muted.height = canvas.height - y;
+  const c = muted.getContext("2d", { alpha: false, willReadFrequently: true });
+  c.drawImage(canvas, 0, -y);
+  const pixels = c.getImageData(0, 0, muted.width, muted.height);
+  for (let i = 0; i < pixels.data.length; i += 4) {
+    const luma =
+      0.2126 * pixels.data[i] +
+      0.7152 * pixels.data[i + 1] +
+      0.0722 * pixels.data[i + 2];
+    const tint = 1 - luma / 255;
+    pixels.data[i] = luma - 4 * tint;
+    pixels.data[i + 1] = luma + 2 * tint;
+    pixels.data[i + 2] = luma + 12 * tint;
+  }
+  c.putImageData(pixels, 0, 0);
+  return muted;
 }
 
 export function frame(canvas, base, state, phase) {
   const h = layouts[state.layout];
   const c = canvas.getContext("2d");
-  c.drawImage(base, 0, 0, canvas.width, canvas.height);
+  c.drawImage(base.color, 0, 0);
+  const restored =
+    ease((phase - midnightPhase) / 0.09) * (1 - ease((phase - 0.96) / 0.04));
+  if (restored < 1) {
+    c.save();
+    c.globalAlpha = 1 - restored;
+    c.drawImage(base.muted, 0, base.mutedY);
+    c.restore();
+  }
   c.save();
   c.scale(canvas.width / W, canvas.height / h);
   c.save();
@@ -78,6 +113,15 @@ export function frame(canvas, base, state, phase) {
   label(c, first, x);
   c.font = 'italic 500 62px "Cormorant Garamond", Georgia, serif';
   label(c, second, x + firstWidth + wordGap);
+  const timestamp =
+    ease((phase - midnightPhase) / 0.025) * (1 - ease((phase - 0.63) / 0.08));
+  if (timestamp > 0) {
+    c.globalAlpha = alpha * timestamp;
+    c.font = '25px "Cormorant Garamond", Georgia, serif';
+    c.textAlign = "center";
+    c.fillStyle = "#48587b";
+    c.fillText("00:00", 0, 45);
+  }
   c.restore();
 }
 

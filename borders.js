@@ -11,17 +11,25 @@ export function ease(value) {
 }
 
 const pathCache = new Map();
-function trace(c, d, progress) {
-  if (progress <= 0) return;
+function measuredPath(d) {
   if (!pathCache.has(d)) {
     const measure = document.createElementNS(
       "http://www.w3.org/2000/svg",
       "path",
     );
     measure.setAttribute("d", d);
-    pathCache.set(d, [new Path2D(d), measure.getTotalLength()]);
+    pathCache.set(d, {
+      path: new Path2D(d),
+      length: measure.getTotalLength(),
+      measure,
+    });
   }
-  const [path, length] = pathCache.get(d);
+  return pathCache.get(d);
+}
+
+function trace(c, d, progress) {
+  if (progress <= 0) return;
+  const { path, length } = measuredPath(d);
   c.setLineDash(progress < 1 ? [length * progress, length + 4] : []);
   c.stroke(path);
   c.setLineDash([]);
@@ -170,30 +178,42 @@ export function drawBorder(c, kind, w, h, phase) {
   c.restore();
 }
 
+const topOrbit = "M -205 -6 C -213 -31 -152 -58 -60 -69 C 5 -77 67 -77 123 -66";
+const lowerOrbit =
+  "M 157 -57 C 201 -44 216 -24 205 -5 C 183 32 83 61 -42 64 C -103 65 -144 59 -175 47";
+const departure = 0.24;
+export const midnightPhase = 0.49;
+
 export function drawTitleOrbit(c, phase) {
+  const travel = ease((phase - departure) / (midnightPhase - departure));
   c.save();
   c.globalAlpha *= 1 - ease((phase - 0.92) / 0.08);
-  c.strokeStyle = "#3b4c70";
-  c.fillStyle = "#34446a";
-  c.lineWidth = 1.7;
   c.lineCap = "round";
-  const top = "M -205 -6 C -213 -31 -152 -58 -60 -69 C 5 -77 67 -77 123 -66";
-  const bottom =
-    "M 157 -57 C 201 -44 216 -24 205 -5 C 183 32 83 61 -42 64 C -103 65 -144 59 -175 47";
-  // The pale edge keeps the fine line visible where it crosses dark fabric.
-  for (const [path, start] of [
-    [top, 0.12],
-    [bottom, 0.2],
+  for (const [d, progress] of [
+    [topOrbit, ease((phase - 0.12) / 0.29)],
+    [lowerOrbit, travel],
   ]) {
     c.strokeStyle = "#fff";
     c.lineWidth = 3.6;
-    trace(c, path, ease((phase - start) / 0.32));
+    trace(c, d, progress);
     c.strokeStyle = "#48587b";
     c.lineWidth = 1.65;
-    trace(c, path, ease((phase - start) / 0.32));
+    trace(c, d, progress);
   }
-  shimmer(c, phase, 0.39, 1, 139, -62, 9, false);
-  shimmer(c, phase, 0.46, 3, -204, 8, 9, false);
-  shimmer(c, phase, 0.54, 5, -189, 39, 10, true);
+  c.fillStyle = "#34446a";
+  shimmer(c, phase, 0.38, 1, 139, -62, 8, false);
+  if (phase >= departure) {
+    const { measure, length } = measuredPath(lowerOrbit);
+    const { x, y } = measure.getPointAtLength(length * travel);
+    if (travel < 1) {
+      dot(c, x, y, 4);
+    } else {
+      const flash =
+        ease((phase - midnightPhase) / 0.035) *
+        (1 - ease((phase - midnightPhase - 0.035) / 0.09));
+      c.fillStyle = "#34446a";
+      star(c, x, y, 7 + 5 * flash, false);
+    }
+  }
   c.restore();
 }
