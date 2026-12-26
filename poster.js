@@ -1,26 +1,17 @@
-import { cutout } from "./portrait-cutout.js?v=solo1";
-import { drawBorder, drawTitleOrbit, ease } from "./borders.js?v=solo1";
+import { drawBorder, drawTitleOrbit, ease } from "./borders.js?v=wide1";
 
-export const W = 1080,
-  GIF_WIDTH = 720;
-export const layouts = { square: 1080, portrait: 1350, wallpaper: 1920 };
+export const W = 1440,
+  GIF_WIDTH = 960;
+export const layouts = { wide: 810, standard: 1080, square: 1440 };
 export const characters = [
   {
     src: "./assets/jaheon-white.png",
-    openings: [[716, 1084]],
     name: ["Jaheon", "Lee"],
     details: ["EMPLOYEE D", "도마뱀 과장"],
     side: 1,
   },
   {
     src: "./assets/heesol-white.png",
-    openings: [
-      [430, 1169],
-      [292, 214],
-      [639, 235],
-      [626, 203],
-      [624, 242],
-    ],
     name: ["Heesol", "Jeong"],
     details: ["Qterw-E-513", "<Midnight Hour>", "흰담비 대리"],
     side: -1,
@@ -29,12 +20,12 @@ export const characters = [
 
 const prepared = new WeakMap();
 
-function prepare(image, openings) {
+function prepare(image) {
   if (prepared.has(image)) return prepared.get(image);
-  const color = cutout(image, openings);
+  const color = image;
   const mono = document.createElement("canvas");
-  mono.width = color.width;
-  mono.height = color.height;
+  mono.width = color.naturalWidth;
+  mono.height = color.naturalHeight;
   const c = mono.getContext("2d", { willReadFrequently: true });
   c.drawImage(color, 0, 0);
   const pixels = c.getImageData(0, 0, mono.width, mono.height),
@@ -50,26 +41,26 @@ function prepare(image, openings) {
 }
 
 export function makeBase(images) {
-  return images.map((image, i) => prepare(image, characters[i].openings));
+  return images.map(prepare);
 }
 
 function caption(c, person, h, t, opacity) {
-  const enter = ease((t - 0.3) / 0.19);
+  const enter = ease((t - 0.37) / 0.17);
   if (enter <= 0) return;
   const fromRight = person.side === 1;
-  const x = fromRight ? 105 : W - 105;
-  const y = h * 0.47;
+  const x = fromRight ? 248 : W - 248;
+  const y = h * 0.415;
   c.save();
   c.translate(x - person.side * (1 - enter) * 24, y);
   c.textAlign = fromRight ? "left" : "right";
   c.textBaseline = "alphabetic";
   c.globalAlpha = enter * opacity;
-  c.fillStyle = "#f7f6f2";
+  c.fillStyle = "#181818";
   c.font = '500 92px "Cormorant Garamond",Georgia,serif';
   c.fillText(person.name[0], 0, 0);
   c.font = 'italic 500 100px "Cormorant Garamond",Georgia,serif';
   c.fillText(person.name[1], 0, 81);
-  c.strokeStyle = "#b7bfd5";
+  c.strokeStyle = "#444444";
   c.lineWidth = 1.6;
   c.beginPath();
   c.moveTo(0, 115);
@@ -80,7 +71,7 @@ function caption(c, person, h, t, opacity) {
     const progress = ease((t - 0.4 - index * 0.06) / 0.15);
     c.globalAlpha = opacity * progress;
     const isKorean = index === person.details.length - 1;
-    c.fillStyle = isKorean ? "#f1f0f2" : "#c8d0e7";
+    c.fillStyle = isKorean ? "#222222" : "#343434";
     c.font = isKorean
       ? '26px "Malgun Gothic",system-ui,sans-serif'
       : index === 1
@@ -93,14 +84,14 @@ function caption(c, person, h, t, opacity) {
 
 function profile(c, art, person, h, t) {
   if (t < 0 || t >= 1) return;
-  const arrival = 1 - (1 - Math.min(1, t / 0.28)) ** 3;
+  const arrival = ease(t / 0.34);
   const exit = ease((t - 0.79) / 0.21);
   const opacity = ease(t / 0.13) * (1 - exit);
-  const color = ease((t - 0.31) / 0.23);
-  const height = Math.min(h * 0.72, person.side === 1 ? 1030 : 950);
-  const width = (art.color.width * height) / art.color.height;
+  const color = ease((t - 0.37) / 0.18);
+  const height = Math.min(h * 0.84, person.side === 1 ? 1030 : 950);
+  const width = (art.color.naturalWidth * height) / art.color.naturalHeight;
   const x =
-    (person.side === 1 ? W - 76 - width : 76) +
+    (person.side === 1 ? W - 173 - width : 173) +
     person.side * ((1 - arrival) * (W + 30) + exit * 125);
   const y = (h - height) * 0.53;
   c.save();
@@ -121,7 +112,7 @@ function finale(c, h, t) {
   c.scale(1.26, 1.26);
   drawTitleOrbit(c, t);
   c.globalAlpha = ease((t - 0.14) / 0.23) * (1 - ease((t - 0.92) / 0.08));
-  c.fillStyle = "#fff";
+  c.fillStyle = "#171717";
   const regular = '500 62px "Cormorant Garamond",Georgia,serif';
   const italic = "italic " + regular;
   c.font = regular;
@@ -140,14 +131,14 @@ function finale(c, h, t) {
 export function frame(canvas, base, state, phase) {
   const h = layouts[state.layout],
     c = canvas.getContext("2d");
-  c.fillStyle = "#000";
+  c.fillStyle = "#fff";
   c.fillRect(0, 0, canvas.width, canvas.height);
   c.save();
   c.scale(canvas.width / W, canvas.height / h);
   profile(c, base[0], characters[0], h, (phase - 0.025) / 0.355);
   profile(c, base[1], characters[1], h, (phase - 0.39) / 0.355);
   finale(c, h, (phase - 0.75) / 0.25);
-  c.scale(1, h / 1920);
-  drawBorder(c, state.border, W, 1920, phase);
+  c.scale(W / 1080, h / 1920);
+  drawBorder(c, state.border, 1080, 1920, phase, W / 1080 / (h / 1920));
   c.restore();
 }

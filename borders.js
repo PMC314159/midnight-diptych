@@ -135,22 +135,24 @@ function emblems(c, alpha) {
   c.restore();
 }
 
-function shimmer(c, phase, start, i, x, y, r, outline) {
+function shimmer(c, phase, start, i, x, y, r, outline, markAspect = 1) {
   const appear = ease((phase - start) / 0.105);
   if (appear <= 0) return;
   const pulse =
     Math.max(0, Math.sin((phase * 2.45 - i * 0.19) * 2 * Math.PI)) ** 3;
   c.save();
   c.globalAlpha *= appear * (0.69 + 0.31 * pulse);
-  star(c, x, y, r * (0.68 + 0.32 * appear + 0.16 * pulse), outline);
+  c.translate(x, y);
+  c.scale(1, markAspect);
+  star(c, 0, 0, r * (0.68 + 0.32 * appear + 0.16 * pulse), outline);
   c.restore();
 }
 
-export function drawBorder(c, kind, w, h, phase) {
+export function drawBorder(c, kind, w, h, phase, markAspect = 1) {
   const motif = motifs[kind];
   if (!motif) return;
   c.save();
-  c.strokeStyle = c.fillStyle = "#fff";
+  c.strokeStyle = c.fillStyle = "#171717";
   c.lineWidth = 2;
   c.lineJoin = "round";
   c.lineCap = "round";
@@ -166,7 +168,7 @@ export function drawBorder(c, kind, w, h, phase) {
       trace(c, d, ease((local - i * 0.025) / 0.31)),
     );
     motif.stars.forEach(([x, y, r, outline], i) =>
-      shimmer(c, local, 0.13 + i * 0.05, i, x, y, r, outline),
+      shimmer(c, local, 0.13 + i * 0.05, i, x, y, r, outline, markAspect),
     );
     c.save();
     c.globalAlpha *= ease((local - 0.29) / 0.15);
@@ -193,14 +195,14 @@ export function drawTitleOrbit(c, phase) {
     [topOrbit, ease((phase - 0.12) / 0.29)],
     [lowerOrbit, travel],
   ]) {
-    c.strokeStyle = "#000";
+    c.strokeStyle = "#fff";
     c.lineWidth = 3.6;
     trace(c, d, progress);
-    c.strokeStyle = "#fff";
+    c.strokeStyle = "#222";
     c.lineWidth = 1.65;
     trace(c, d, progress);
   }
-  c.fillStyle = "#fff";
+  c.fillStyle = "#171717";
   shimmer(c, phase, 0.38, 1, 139, -62, 8, false);
   if (phase >= departure) {
     const { measure, length } = measuredPath(lowerOrbit);
@@ -211,7 +213,7 @@ export function drawTitleOrbit(c, phase) {
       const flash =
         ease((phase - midnightPhase) / 0.035) *
         (1 - ease((phase - midnightPhase - 0.035) / 0.09));
-      c.fillStyle = "#fff";
+      c.fillStyle = "#171717";
       star(c, x, y, 7 + 5 * flash, false);
     }
   }

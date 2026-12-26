@@ -1,4 +1,4 @@
-import { borders } from "./borders.js?v=solo1";
+import { borders } from "./borders.js?v=wide1";
 import {
   W,
   layouts,
@@ -6,7 +6,7 @@ import {
   characters,
   makeBase,
   frame,
-} from "./poster.js?v=solo1";
+} from "./poster.js?v=wide1";
 const $ = (id) => document.getElementById(id);
 const glyphs = {
   download:
@@ -26,16 +26,17 @@ function icon(key) {
 document
   .querySelectorAll("[data-icon]")
   .forEach((i) => (i.outerHTML = icon(i.dataset.icon)));
-const storageKey = "midnight-diptych-solo-v1";
-const state = { layout: "wallpaper", border: "twin", duration: 8 };
+const storageKey = "midnight-diptych-wide-v1";
+const state = { layout: "wide", border: "twin", duration: 16 };
 try {
   const saved = localStorage.getItem(storageKey);
   const old = JSON.parse(
-    saved || localStorage.getItem("midnight-diptych-hour-v3") || "{}",
+    saved || localStorage.getItem("midnight-diptych-solo-v1") || "{}",
   );
   if (Object.hasOwn(layouts, old.layout)) state.layout = old.layout;
   if (borders.some(([key]) => key === old.border)) state.border = old.border;
-  if (saved && [4, 6, 8].includes(old.duration)) state.duration = old.duration;
+  if (saved && [12, 16, 20].includes(old.duration))
+    state.duration = old.duration;
 } catch {}
 let base,
   images = [],
@@ -61,7 +62,7 @@ function paint() {
     $("largeCanvas").getContext("2d").drawImage(preview, 0, 0);
   const ms = phase * state.duration * 1000;
   $("seek").value = Math.round(ms);
-  $("clock").textContent = "0:0" + Math.floor(ms / 1000);
+  $("clock").textContent = timecode(Math.floor(ms / 1000));
   $("seek").style.setProperty("--fill", phase * 100 + "%");
 }
 function tick(now) {
@@ -140,10 +141,13 @@ let worker = null,
   downloadUrl = "",
   resume = false;
 const dialog = $("exportDialog");
+function timecode(seconds) {
+  return "0:" + String(seconds).padStart(2, "0");
+}
 function syncDuration() {
   $("duration").value = state.duration;
   $("seek").max = state.duration * 1000;
-  $("endTime").textContent = "0:0" + state.duration;
+  $("endTime").textContent = timecode(state.duration);
 }
 function spec() {
   const mp4 = $("format").value === "mp4",
@@ -223,7 +227,7 @@ $("save").onclick = () => {
       "저장 중 오류가 발생했어요. 다시 시도해 주세요.";
   }
   try {
-    worker = new Worker("./encode-worker.js?v=solo1");
+    worker = new Worker("./encode-worker.js?v=wide1");
     worker.onerror = failed;
     worker.onmessage = ({ data }) => {
       try {

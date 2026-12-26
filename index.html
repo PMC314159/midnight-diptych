@@ -14,14 +14,14 @@
       <section class="stage" aria-labelledby="previewHeading">
         <div class="section-heading">
           <h2 id="previewHeading">미리보기</h2>
-          <output id="dimensions">1080 × 1920</output>
+          <output id="dimensions">1440 × 810</output>
         </div>
         <div class="paper-stage">
           <div class="viewer" id="viewer">
             <canvas
               id="preview"
-              width="1080"
-              height="1920"
+              width="1440"
+              height="810"
               aria-label="Midnight Hour 정희솔과 이자헌 페어틀 미리보기"
             ></canvas>
             <div id="loading" role="status">일러스트를 불러오는 중…</div>
@@ -36,11 +36,11 @@
             type="range"
             id="seek"
             min="0"
-            max="8000"
+            max="16000"
             value="0"
             aria-label="재생 위치"
           />
-          <span id="endTime">0:08</span>
+          <span id="endTime">0:16</span>
           <button id="expand" class="icon-btn" aria-label="작품 크게 보기">
             <i data-icon="expand"></i>
           </button>
@@ -57,11 +57,9 @@
               role="group"
               aria-label="화면 비율"
             >
+              <button value="wide" aria-label="16:9 가로">16:9</button>
+              <button value="standard" aria-label="4:3 가로">4:3</button>
               <button value="square" aria-label="1:1 정사각형">1:1</button>
-              <button value="portrait" aria-label="4:5 포스터">4:5</button
-              ><button value="wallpaper" aria-label="9:16 배경화면">
-                9:16
-              </button>
             </div>
           </section>
           <section>
@@ -93,9 +91,9 @@
       </select>
       <label for="duration">재생 길이</label
       ><select id="duration">
-        <option value="4">4초</option>
-        <option value="6">6초</option>
-        <option value="8" selected>8초</option>
+        <option value="12">12초</option>
+        <option value="16" selected>16초</option>
+        <option value="20">20초</option>
       </select>
       <p id="exportSpec"></p>
       <progress id="progress" max="100" value="0" hidden></progress>
@@ -111,11 +109,11 @@
       </button>
       <canvas
         id="largeCanvas"
-        width="1080"
-        height="1920"
+        width="1440"
+        height="810"
         aria-label="페어틀 확대 미리보기"
       ></canvas>
     </dialog>
-    <script type="module" src="./app.js?v=solo1"></script>
+    <script type="module" src="./app.js?v=wide1"></script>
   </body>
 </html>
