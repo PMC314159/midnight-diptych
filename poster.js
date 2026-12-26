@@ -1,15 +1,17 @@
-import { cutout } from "./portrait-cutout.js?v=night1";
-import {
-  drawBorder,
-  ease,
-  drawTitleOrbit,
-  midnightPhase,
-} from "./borders.js?v=night1";
+import { cutout } from "./portrait-cutout.js?v=solo1";
+import { drawBorder, drawTitleOrbit, ease } from "./borders.js?v=solo1";
 
 export const W = 1080,
   GIF_WIDTH = 720;
 export const layouts = { square: 1080, portrait: 1350, wallpaper: 1920 };
 export const characters = [
+  {
+    src: "./assets/jaheon-white.png",
+    openings: [[716, 1084]],
+    name: ["Jaheon", "Lee"],
+    details: ["EMPLOYEE D", "도마뱀 과장"],
+    side: 1,
+  },
   {
     src: "./assets/heesol-white.png",
     openings: [
@@ -19,130 +21,133 @@ export const characters = [
       [626, 203],
       [624, 242],
     ],
+    name: ["Heesol", "Jeong"],
+    details: ["Qterw-E-513", "<Midnight Hour>", "흰담비 대리"],
+    side: -1,
   },
-  { src: "./assets/jaheon-white.png", openings: [[716, 1084]] },
 ];
 
-const background = "#000";
 const prepared = new WeakMap();
 
-function composition(h) {
-  const inset = Math.max(57, Math.round(h * 0.038));
-  const jaheonHeight = Math.round(h * 0.46);
-  const heesolHeight = Math.round(jaheonHeight * 0.88);
-  const heesolY = h - inset - heesolHeight;
-  return {
-    inset,
-    portraits: [
-      { y: heesolY, height: heesolHeight },
-      { y: inset, height: jaheonHeight },
-    ],
-    titleY: (inset + jaheonHeight + heesolY) / 2,
-    titleScale: Math.min(1, h / 1440),
-  };
-}
-
-export function makeBase(images, state, width = W) {
-  const h = layouts[state.layout];
-  const canvas = document.createElement("canvas");
-  canvas.width = width;
-  canvas.height = (width * h) / W;
-  const c = canvas.getContext("2d", { alpha: false });
-  c.fillStyle = background;
-  c.fillRect(0, 0, canvas.width, canvas.height);
-  c.scale(width / W, width / W);
-  c.imageSmoothingQuality = "high";
-
-  const { inset, portraits } = composition(h);
-  images.forEach((image, index) => {
-    const { y, height } = portraits[index];
-    const artWidth = (height * image.naturalWidth) / image.naturalHeight;
-    const x = index === 0 ? inset : W - inset - artWidth;
-    if (!prepared.has(image))
-      prepared.set(image, cutout(image, characters[index].openings));
-    c.drawImage(prepared.get(image), x, y, artWidth, height);
-  });
-  const mutedY = Math.floor((portraits[0].y * width) / W);
-  return { color: canvas, muted: makeMutedPanel(canvas, mutedY), mutedY };
-}
-
-function makeMutedPanel(canvas, y) {
-  const muted = document.createElement("canvas");
-  muted.width = canvas.width;
-  muted.height = canvas.height - y;
-  const c = muted.getContext("2d", { alpha: false, willReadFrequently: true });
-  c.drawImage(canvas, 0, -y);
-  const pixels = c.getImageData(0, 0, muted.width, muted.height);
-  for (let i = 0; i < pixels.data.length; i += 4) {
-    const luma =
-      0.2126 * pixels.data[i] +
-      0.7152 * pixels.data[i + 1] +
-      0.0722 * pixels.data[i + 2];
-    const tint = Math.max(0, Math.min(luma - 9, 255 - luma)) / 255;
-    pixels.data[i] = luma - 4 * tint;
-    pixels.data[i + 1] = luma + 2 * tint;
-    pixels.data[i + 2] = luma + 12 * tint;
+function prepare(image, openings) {
+  if (prepared.has(image)) return prepared.get(image);
+  const color = cutout(image, openings);
+  const mono = document.createElement("canvas");
+  mono.width = color.width;
+  mono.height = color.height;
+  const c = mono.getContext("2d", { willReadFrequently: true });
+  c.drawImage(color, 0, 0);
+  const pixels = c.getImageData(0, 0, mono.width, mono.height),
+    a = pixels.data;
+  for (let i = 0; i < a.length; i += 4) {
+    const gray = 0.2126 * a[i] + 0.7152 * a[i + 1] + 0.0722 * a[i + 2];
+    a[i] = a[i + 1] = a[i + 2] = gray;
   }
   c.putImageData(pixels, 0, 0);
-  return muted;
+  const art = { color, mono };
+  prepared.set(image, art);
+  return art;
+}
+
+export function makeBase(images) {
+  return images.map((image, i) => prepare(image, characters[i].openings));
+}
+
+function caption(c, person, h, t, opacity) {
+  const enter = ease((t - 0.3) / 0.19);
+  if (enter <= 0) return;
+  const fromRight = person.side === 1;
+  const x = fromRight ? 105 : W - 105;
+  const y = h * 0.47;
+  c.save();
+  c.translate(x - person.side * (1 - enter) * 24, y);
+  c.textAlign = fromRight ? "left" : "right";
+  c.textBaseline = "alphabetic";
+  c.globalAlpha = enter * opacity;
+  c.fillStyle = "#f7f6f2";
+  c.font = '500 92px "Cormorant Garamond",Georgia,serif';
+  c.fillText(person.name[0], 0, 0);
+  c.font = 'italic 500 100px "Cormorant Garamond",Georgia,serif';
+  c.fillText(person.name[1], 0, 81);
+  c.strokeStyle = "#b7bfd5";
+  c.lineWidth = 1.6;
+  c.beginPath();
+  c.moveTo(0, 115);
+  c.lineTo(person.side * 83 * enter, 115);
+  c.stroke();
+
+  for (const [index, detail] of person.details.entries()) {
+    const progress = ease((t - 0.4 - index * 0.06) / 0.15);
+    c.globalAlpha = opacity * progress;
+    const isKorean = index === person.details.length - 1;
+    c.fillStyle = isKorean ? "#f1f0f2" : "#c8d0e7";
+    c.font = isKorean
+      ? '26px "Malgun Gothic",system-ui,sans-serif'
+      : index === 1
+        ? 'italic 500 31px "Cormorant Garamond",Georgia,serif'
+        : "500 24px system-ui,sans-serif";
+    c.fillText(detail, 0, 153 + index * 37, 325);
+  }
+  c.restore();
+}
+
+function profile(c, art, person, h, t) {
+  if (t < 0 || t >= 1) return;
+  const arrival = 1 - (1 - Math.min(1, t / 0.28)) ** 3;
+  const exit = ease((t - 0.79) / 0.21);
+  const opacity = ease(t / 0.13) * (1 - exit);
+  const color = ease((t - 0.31) / 0.23);
+  const height = Math.min(h * 0.72, person.side === 1 ? 1030 : 950);
+  const width = (art.color.width * height) / art.color.height;
+  const x =
+    (person.side === 1 ? W - 76 - width : 76) +
+    person.side * ((1 - arrival) * (W + 30) + exit * 125);
+  const y = (h - height) * 0.53;
+  c.save();
+  c.globalAlpha = opacity;
+  c.drawImage(color === 1 ? art.color : art.mono, x, y, width, height);
+  if (color > 0 && color < 1) {
+    c.globalAlpha = opacity * color;
+    c.drawImage(art.color, x, y, width, height);
+  }
+  c.restore();
+  caption(c, person, h, t, opacity);
+}
+
+function finale(c, h, t) {
+  if (t < 0) return;
+  c.save();
+  c.translate(W / 2, h / 2);
+  c.scale(1.26, 1.26);
+  drawTitleOrbit(c, t);
+  c.globalAlpha = ease((t - 0.14) / 0.23) * (1 - ease((t - 0.92) / 0.08));
+  c.fillStyle = "#fff";
+  const regular = '500 62px "Cormorant Garamond",Georgia,serif';
+  const italic = "italic " + regular;
+  c.font = regular;
+  const first = c.measureText("Midnight").width;
+  c.font = italic;
+  const second = c.measureText("Hour").width;
+  const gap = 12,
+    x = -(first + gap + second) / 2;
+  c.font = regular;
+  c.fillText("Midnight", x, 17);
+  c.font = italic;
+  c.fillText("Hour", x + first + gap, 17);
+  c.restore();
 }
 
 export function frame(canvas, base, state, phase) {
-  const h = layouts[state.layout];
-  const c = canvas.getContext("2d");
-  c.drawImage(base.color, 0, 0);
-  const restored =
-    ease((phase - midnightPhase) / 0.09) * (1 - ease((phase - 0.96) / 0.04));
-  if (restored < 1) {
-    c.save();
-    c.globalAlpha = 1 - restored;
-    c.drawImage(base.muted, 0, base.mutedY);
-    c.restore();
-  }
+  const h = layouts[state.layout],
+    c = canvas.getContext("2d");
+  c.fillStyle = "#000";
+  c.fillRect(0, 0, canvas.width, canvas.height);
   c.save();
   c.scale(canvas.width / W, canvas.height / h);
-  c.save();
+  profile(c, base[0], characters[0], h, (phase - 0.025) / 0.355);
+  profile(c, base[1], characters[1], h, (phase - 0.39) / 0.355);
+  finale(c, h, (phase - 0.75) / 0.25);
   c.scale(1, h / 1920);
   drawBorder(c, state.border, W, 1920, phase);
   c.restore();
-
-  const { titleY, titleScale } = composition(h);
-  c.translate(W / 2, titleY);
-  c.scale(titleScale, titleScale);
-  drawTitleOrbit(c, phase);
-  const alpha = ease((phase - 0.16) / 0.17) * (1 - ease((phase - 0.92) / 0.08));
-  c.globalAlpha = alpha;
-  c.textAlign = "left";
-  c.textBaseline = "alphabetic";
-  c.fillStyle = "#fff";
-  c.font = '500 62px "Cormorant Garamond", Georgia, serif';
-  const first = "Midnight";
-  const firstWidth = c.measureText(first).width;
-  c.font = 'italic 500 62px "Cormorant Garamond", Georgia, serif';
-  const second = "Hour";
-  const secondWidth = c.measureText(second).width;
-  const wordGap = 12;
-  const x = -(firstWidth + wordGap + secondWidth) / 2;
-  c.font = '500 62px "Cormorant Garamond", Georgia, serif';
-  label(c, first, x);
-  c.font = 'italic 500 62px "Cormorant Garamond", Georgia, serif';
-  label(c, second, x + firstWidth + wordGap);
-  const timestamp =
-    ease((phase - midnightPhase) / 0.025) * (1 - ease((phase - 0.63) / 0.08));
-  if (timestamp > 0) {
-    c.globalAlpha = alpha * timestamp;
-    c.font = '25px "Cormorant Garamond", Georgia, serif';
-    c.textAlign = "center";
-    c.fillStyle = "#fff";
-    c.fillText("00:00", 0, 45);
-  }
-  c.restore();
-}
-
-function label(c, text, x) {
-  c.lineJoin = "round";
-  c.lineWidth = 3.2;
-  c.strokeStyle = background;
-  c.strokeText(text, x, 17);
-  c.fillText(text, x, 17);
 }

@@ -1,4 +1,4 @@
-import { borders } from "./borders.js?v=night1";
+import { borders } from "./borders.js?v=solo1";
 import {
   W,
   layouts,
@@ -6,7 +6,7 @@ import {
   characters,
   makeBase,
   frame,
-} from "./poster.js?v=night1";
+} from "./poster.js?v=solo1";
 const $ = (id) => document.getElementById(id);
 const glyphs = {
   download:
@@ -26,21 +26,21 @@ function icon(key) {
 document
   .querySelectorAll("[data-icon]")
   .forEach((i) => (i.outerHTML = icon(i.dataset.icon)));
-const storageKey = "midnight-diptych-hour-v3";
-const state = { layout: "wallpaper", border: "twin", duration: 6 };
+const storageKey = "midnight-diptych-solo-v1";
+const state = { layout: "wallpaper", border: "twin", duration: 8 };
 try {
   const saved = localStorage.getItem(storageKey);
   const old = JSON.parse(
-    saved || localStorage.getItem("midnight-diptych-hour-v2") || "{}",
+    saved || localStorage.getItem("midnight-diptych-hour-v3") || "{}",
   );
-  if (saved && Object.hasOwn(layouts, old.layout)) state.layout = old.layout;
+  if (Object.hasOwn(layouts, old.layout)) state.layout = old.layout;
   if (borders.some(([key]) => key === old.border)) state.border = old.border;
-  if ([4, 6, 8].includes(old.duration)) state.duration = old.duration;
+  if (saved && [4, 6, 8].includes(old.duration)) state.duration = old.duration;
 } catch {}
 let base,
   images = [],
   playing = !matchMedia("(prefers-reduced-motion: reduce)").matches,
-  phase = playing ? 0 : 0.7,
+  phase = playing ? 0 : 0.59,
   last = 0,
   raf = 0;
 const preview = $("preview");
@@ -49,9 +49,9 @@ function persist() {
     localStorage.setItem(storageKey, JSON.stringify(state));
   } catch {}
 }
-function change(rebuild = false) {
+function change() {
   persist();
-  if (rebuild && images.length) base = makeBase(images, state);
+
   paint();
 }
 function paint() {
@@ -121,9 +121,9 @@ function setChoices(group, key) {
       state[key] = b.value;
       mark(group, key);
       if (key === "layout") syncLayout();
-      phase = playing ? 0 : 0.7;
+      phase = playing ? 0 : 0.59;
       last = 0;
-      change(key === "layout");
+      change();
     };
   }
   mark(group, key);
@@ -213,7 +213,7 @@ $("save").onclick = () => {
   buffer.width = w;
   buffer.height = h;
   const ctx = buffer.getContext("2d", { willReadFrequently: true }),
-    back = makeBase(images, state, w);
+    back = makeBase(images);
   let sent = 0;
   function failed(err) {
     console.error(err);
@@ -223,7 +223,7 @@ $("save").onclick = () => {
       "저장 중 오류가 발생했어요. 다시 시도해 주세요.";
   }
   try {
-    worker = new Worker("./encode-worker.js?v=night1");
+    worker = new Worker("./encode-worker.js?v=solo1");
     worker.onerror = failed;
     worker.onmessage = ({ data }) => {
       try {
@@ -269,7 +269,7 @@ $("save").onclick = () => {
       sheet.width = sw * 2;
       sheet.height = sh * 2;
       const sc = sheet.getContext("2d", { willReadFrequently: true });
-      [0.06, 0.42, 0.55, 0.78].forEach((phase, i) => {
+      [0.1, 0.27, 0.63, 0.92].forEach((phase, i) => {
         frame(buffer, back, state, phase);
         sc.drawImage(buffer, (i % 2) * sw, Math.floor(i / 2) * sh, sw, sh);
       });
@@ -304,7 +304,7 @@ try {
     document.fonts.load('500 62px "Cormorant Garamond"'),
     document.fonts.load('italic 500 62px "Cormorant Garamond"'),
   ]).catch(() => {});
-  base = makeBase(images, state);
+  base = makeBase(images);
   $("loading").hidden = true;
   $("openExport").disabled = false;
   paint();
