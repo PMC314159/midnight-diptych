@@ -1,4 +1,4 @@
-import { borders } from "./borders.js?v=border1";
+import { borders } from "./borders.js?v=personnel1";
 import {
   W,
   H,
@@ -6,7 +6,7 @@ import {
   characters,
   makeBase,
   frame,
-} from "./poster.js?v=border1";
+} from "./poster.js?v=personnel1";
 const $ = (id) => document.getElementById(id);
 const glyphs = {
   download:
@@ -28,30 +28,28 @@ function icon(key) {
 document
   .querySelectorAll("[data-icon]")
   .forEach((i) => (i.outerHTML = icon(i.dataset.icon)));
-const storageKey = "midnight-diptych-diagonal-v1";
+const storageKey = "midnight-diptych-personnel-v1";
 const state = {
   top: 0,
   border: "twin",
   display: "sequence",
   duration: 6,
-  people: characters.map(({ name, quote }) => ({ name, quote })),
+  track: "",
+  trackUrl: "",
 };
 try {
   const saved = localStorage.getItem(storageKey);
   const old = JSON.parse(
-    saved || localStorage.getItem("midnight-diptych-v2") || "{}",
+    saved || localStorage.getItem("midnight-diptych-diagonal-v1") || "{}",
   );
   if (borders.some(([key]) => key === old.border)) state.border = old.border;
   if (old.top === 1) state.top = 1;
-  if (["sequence", "both", "off"].includes(old.display))
+  if (saved && ["sequence", "both", "off"].includes(old.display))
     state.display = old.display;
   if ([4, 6, 8].includes(old.duration)) state.duration = old.duration;
-  state.people.forEach((p, i) => {
-    const existing = old.people?.[saved ? i : 1 - i];
-    if (typeof existing?.name === "string") p.name = existing.name.slice(0, 12);
-    if (typeof existing?.quote === "string" && (saved || existing.quote.trim()))
-      p.quote = existing.quote.slice(0, 48);
-  });
+  if (typeof old.track === "string") state.track = old.track.slice(0, 90);
+  if (typeof old.trackUrl === "string")
+    state.trackUrl = old.trackUrl.slice(0, 500);
 } catch {}
 let base,
   images = [],
@@ -140,43 +138,38 @@ for (const button of $("border").children) {
   button.onclick = () => {
     state.border = button.value;
     mark("border", "border");
-    change(true);
+    phase = playing ? 0 : 0.7;
+    last = 0;
+    change();
   };
 }
 mark("border", "border");
 setChoices("order", "top", Number);
 setChoices("display", "display", String);
-state.people.forEach((person, i) => {
-  const section = document.createElement("section");
-  const header = document.createElement("h3"),
-    avatar = new Image();
-  avatar.src = characters[i].src;
-  avatar.alt = "";
-  header.append(avatar, characters[i].name);
-  section.append(header);
-  for (const [key, title, max] of [
-    ["name", "보낸 사람", 12],
-    ["quote", "메시지", 48],
-  ]) {
-    const label = document.createElement("label"),
-      input = document.createElement("input");
-    input.type = "text";
-    input.id = key + i;
-    input.value = person[key];
-    input.maxLength = max;
-    input.placeholder =
-      key === "quote" ? "비우면 여백으로 남아요" : "이름 숨김";
-    label.htmlFor = input.id;
-    label.textContent = title;
-    input.oninput = () => {
-      person[key] = input.value;
-      persist();
-      paint();
-    };
-    section.append(label, input);
-  }
-  $("people").append(section);
-});
+function syncTrackLink() {
+  const anchor = $("listen");
+  anchor.hidden = true;
+  anchor.removeAttribute("href");
+  try {
+    const url = new URL(state.trackUrl);
+    if (url.protocol === "https:" || url.protocol === "http:") {
+      anchor.href = url.href;
+      anchor.hidden = false;
+    }
+  } catch {}
+}
+$("track").value = state.track;
+$("trackUrl").value = state.trackUrl;
+$("track").oninput = (e) => {
+  state.track = e.target.value.trim();
+  change();
+};
+$("trackUrl").oninput = (e) => {
+  state.trackUrl = e.target.value.trim();
+  syncTrackLink();
+  persist();
+};
+syncTrackLink();
 let worker = null,
   downloadUrl = "",
   resume = false;
@@ -264,7 +257,7 @@ $("save").onclick = () => {
       "저장 중 오류가 발생했어요. 다시 시도해 주세요.";
   }
   try {
-    worker = new Worker("./encode-worker.js?v=border1");
+    worker = new Worker("./encode-worker.js?v=personnel1");
     worker.onerror = failed;
     worker.onmessage = ({ data }) => {
       try {
@@ -276,7 +269,7 @@ $("save").onclick = () => {
           downloadUrl = URL.createObjectURL(blob);
           const link = $("downloadAgain");
           link.href = downloadUrl;
-          link.download = "자정의 시간-대각선 대화." + format;
+          link.download = "자정의 시간-인물 기록." + format;
           link.hidden = false;
           link.click();
           cleanWorker();
@@ -301,7 +294,7 @@ $("save").onclick = () => {
     $("progress").value = 0;
     $("progress").hidden = false;
     $("exportStatus").textContent = "애니메이션을 만드는 중…";
-    // Sample the illustrations and both messages for the shared GIF palette.
+    // Sample the illustrations and the completed lettering for the shared GIF palette.
     let sample;
     if (format === "gif") {
       const sw = 240,

@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#e9ecee" />
     <title>자정의 시간 · 페어틀 작업실</title>
     <link rel="icon" href="./assets/mark.svg" />
-    <link rel="stylesheet" href="./style.css?v=border1" />
+    <link rel="stylesheet" href="./style.css?v=personnel1" />
   </head>
   <body>
     <header>
@@ -57,7 +57,7 @@
       </section>
       <aside aria-labelledby="settingsHeading">
         <div class="section-heading">
-          <h2 id="settingsHeading">대화 편집</h2>
+          <h2 id="settingsHeading">페어틀 편집</h2>
           <i data-icon="sliders"></i>
         </div>
         <div class="settings">
@@ -78,21 +78,112 @@
             >
               <button value="0">이자헌</button><button value="1">정희솔</button>
             </div>
-            <h3 class="tone-title">메시지 표시</h3>
+            <h3 class="tone-title">인물 정보</h3>
             <div
               id="display"
               class="choices"
               role="group"
-              aria-label="메시지 표시"
+              aria-label="인물 정보"
             >
               <button value="sequence">차례로</button
               ><button value="both">함께</button
               ><button value="off">숨김</button>
             </div>
           </section>
-          <div id="people"></div>
+          <section class="music-settings">
+            <h3>테마곡</h3>
+            <label for="track">곡 제목 · 아티스트</label>
+            <input
+              id="track"
+              type="text"
+              maxlength="90"
+              placeholder="선택 사항"
+            />
+            <label for="trackUrl">감상 링크</label>
+            <input
+              id="trackUrl"
+              type="url"
+              maxlength="500"
+              placeholder="https://"
+            />
+            <a id="listen" target="_blank" rel="noopener noreferrer" hidden
+              >테마곡 열기 ↗</a
+            >
+          </section>
         </div>
       </aside>
+      <section class="records" aria-labelledby="personnelHeading">
+        <h2 id="personnelHeading">인물 기록</h2>
+        <div class="personnel-grid">
+          <article>
+            <p class="index-label">PERSONNEL · 01</p>
+            <h3>이자헌</h3>
+            <p class="record-role">백일몽 주식회사 D조 조장 · 도마뱀 과장</p>
+            <dl>
+              <dt>POSITION</dt>
+              <dd>
+                백일몽 주식회사 현장탐사팀 D조 조장. 원래 세계로 돌아갈 때마다
+                모두에게 잊히는 정희솔을 유일하게 기억하며, 그 기억을 통해
+                연합의 ‘우리’에서 벗어나 독립된 자아와 욕망을 갖기 시작한다.
+              </dd>
+              <dt>CHARACTER</dt>
+              <dd>
+                효율과 합리성을 우선하는 원칙주의자. 말투는 딱딱하고 타인의
+                복잡한 속내에는 둔하지만, 자신의 책임 아래에 들어온 사람은
+                끝까지 보호한다. 정희솔이 사라지고 돌아오는 시간이 반복되며 그
+                책임은 개인적인 관심과 애착이 된다.
+              </dd>
+              <dt>RELATION</dt>
+              <dd>
+                자신을 사랑하면서도 ‘등장인물’이라는 선 밖에 세워두려는
+                정희솔에게 동등한 관계를 요구한다. 자신만 그녀를 기억한다는
+                사실을 의식하고, 바라는 것이 무엇인지 깨달은 뒤 그녀가 그어 둔
+                선 안으로 직접 들어선다.
+              </dd>
+            </dl>
+            <a
+              href="https://namu.wiki/w/이자헌(괴담에%20떨어져도%20출근을%20해야%20하는구나)"
+              >이자헌 원문 ↗</a
+            >
+          </article>
+          <article>
+            <p class="index-label">PERSONNEL · 02</p>
+            <h3>정희솔</h3>
+            <p class="record-role">
+              백일몽 주식회사 D조 흰담비 대리 · Qterw-E-513 〈자정의 시간〉
+            </p>
+            <p class="bio-facts">5월 13일생 · A형</p>
+            <dl>
+              <dt>POSITION</dt>
+              <dd>
+                〈상영관 0번〉을 통해 『괴담에 떨어져도 출근을 해야 하는구나』의
+                세계로 트립한다. 이자헌의 관리 아래 비공식 어둠이자 D조 사원으로
+                등록되며, 현실과 괴담 세계를 자정마다 오간다.
+              </dd>
+              <dt>CHARACTER</dt>
+              <dd>
+                논리와 효율을 중시하면서도 정이 많고 선의를 믿는다. 위험에 처한
+                사람을 외면하지 못하고 자신의 몸은 쉽게 내던진다. 괴담 세계를
+                현실의 외로움에서 벗어나 사랑하는 이야기 속에 머물 수 있는
+                장소로 여긴다.
+              </dd>
+              <dt>RELATION</dt>
+              <dd>
+                이자헌을 최애이자 이상적인 보호자로 사랑하며 애정을 표현하지만,
+                그가 동등한 한 사람으로 가까워지는 것은 경계한다. 자신을
+                기억하고 붙잡는 이자헌과 시간이 쌓이며 ‘독자와 등장인물’이라는
+                안전한 거리가 무너지고 있음을 깨닫는다.
+              </dd>
+            </dl>
+            <a href="https://some-love-story.tistory.com/71">정희솔 원문 ↗</a>
+          </article>
+        </div>
+      </section>
+      <section class="records timeline" aria-labelledby="timelineHeading">
+        <p class="index-label">READER · CHARACTER / DISTANCE · LOVE</p>
+        <h2 id="timelineHeading">Midnight / Hour.</h2>
+        <div class="acts" id="acts"></div>
+      </section>
     </main>
     <dialog id="exportDialog">
       <div class="dialog-head">
@@ -129,6 +220,7 @@
         aria-label="페어틀 확대 미리보기"
       ></canvas>
     </dialog>
-    <script type="module" src="./app.js?v=border1"></script>
+    <script type="module" src="./app.js?v=personnel1"></script>
+    <script type="module" src="./timeline.js?v=personnel1"></script>
   </body>
 </html>

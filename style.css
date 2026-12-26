@@ -644,3 +644,156 @@ main {
   font-size: 12px;
   white-space: nowrap;
 }
+.music-settings label {
+  margin: 10px 0 5px;
+}
+input[type="url"] {
+  background: #fff;
+  color: var(--ink);
+  border: 1px solid #b8c2c9;
+  border-radius: 4px;
+  padding: 9px;
+  width: 100%;
+}
+.music-settings a,
+.personnel-grid a {
+  display: inline-block;
+  margin-top: 12px;
+  color: #3e5368;
+  text-underline-offset: 0.24em;
+}
+.records {
+  grid-column: 1 / -1;
+  margin: 12px 0 10px;
+  padding: 30px clamp(18px, 4vw, 50px);
+  background: #f9fafb;
+  border: 1px solid var(--edge);
+  border-radius: 7px;
+}
+.records h2 {
+  font-size: clamp(26px, 4vw, 42px);
+  font-family: Georgia, Batang, serif;
+  font-weight: 500;
+  margin: 0 0 20px;
+}
+.index-label {
+  font:
+    12px ui-monospace,
+    monospace;
+  letter-spacing: 0.09em;
+  color: #505b69;
+}
+.personnel-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(20px, 5vw, 66px);
+}
+.personnel-grid article {
+  border-top: 1px solid #828d99;
+  padding: 16px 0 4px;
+}
+.personnel-grid h3 {
+  font-size: 27px;
+  margin: 9px 0;
+}
+.record-role {
+  font-weight: 650;
+  margin: 0 0 8px;
+  line-height: 1.6;
+  word-break: keep-all;
+}
+.bio-facts {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.personnel-grid dt {
+  font:
+    600 12px ui-monospace,
+    monospace;
+  letter-spacing: 0.07em;
+  margin: 17px 0 6px;
+  color: #465563;
+}
+.personnel-grid dd,
+.scene-copy p {
+  margin: 0;
+  line-height: 1.8;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.acts {
+  display: grid;
+  gap: 22px;
+}
+.act-title {
+  margin: 0 0 8px;
+  font:
+    500 20px Georgia,
+    serif;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  flex-wrap: wrap;
+}
+.act-title .index-label {
+  min-width: 65px;
+}
+.scene-record {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  border-top: 1px solid #d9dfe4;
+}
+.scene-record + .scene-record {
+  margin: 0;
+}
+.scene-record summary {
+  padding: 12px 2px;
+  gap: 12px;
+}
+.scene-record summary::after {
+  content: "+";
+  margin-left: auto;
+  font-size: 21px;
+  color: var(--muted);
+  min-width: 24px;
+  text-align: center;
+}
+.scene-record[open] summary::after {
+  content: "−";
+}
+.scene-number {
+  font:
+    13px ui-monospace,
+    monospace;
+  color: #535e6c;
+  align-self: start;
+  padding-top: 2px;
+}
+.scene-label {
+  font-size: 15px;
+  font-weight: 600;
+}
+.scene-label small {
+  display: block;
+  font:
+    14px Georgia,
+    serif;
+  color: var(--muted);
+  margin-top: 3px;
+}
+.scene-copy {
+  padding: 0 30px 14px;
+}
+.scene-copy p + p {
+  margin-top: 8px;
+}
+@media (max-width: 730px) {
+  .records {
+    margin-top: 24px;
+  }
+  .personnel-grid {
+    grid-template-columns: 1fr;
+  }
+}

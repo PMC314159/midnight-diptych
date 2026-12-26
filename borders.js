@@ -4,137 +4,182 @@ export const borders = [
   ["lunar", "해와 달"],
   ["none", "없음"],
 ];
-const ink = "#292a32";
-const tau = Math.PI * 2;
+
+export function ease(value) {
+  const n = Math.max(0, Math.min(1, value));
+  return n * n * (3 - 2 * n);
+}
+
+const pathCache = new Map();
+function trace(c, d, progress) {
+  if (progress <= 0) return;
+  if (!pathCache.has(d)) {
+    const measure = document.createElementNS(
+      "http://www.w3.org/2000/svg",
+      "path",
+    );
+    measure.setAttribute("d", d);
+    pathCache.set(d, [new Path2D(d), measure.getTotalLength()]);
+  }
+  const [path, length] = pathCache.get(d);
+  c.setLineDash(progress < 1 ? [length * progress, length + 4] : []);
+  c.stroke(path);
+  c.setLineDash([]);
+}
+
 function dot(c, x, y, r) {
   c.beginPath();
-  c.arc(x, y, r, 0, tau);
+  c.arc(x, y, r, 0, Math.PI * 2);
   c.fill();
 }
-function star(c, x, y, r, outlined = false) {
+
+function star(c, x, y, r, outline) {
   c.save();
   c.translate(x, y);
   c.beginPath();
   c.moveTo(0, -r);
   for (let i = 0; i < 4; i++) {
-    c.quadraticCurveTo(r * 0.09, -r * 0.11, r, 0);
+    c.quadraticCurveTo(r * 0.115, -r * 0.115, r, 0);
     c.rotate(Math.PI / 2);
   }
   c.closePath();
-  if (outlined) {
-    c.fillStyle = "#fff";
-    c.fill();
-    c.stroke();
-  } else c.fill();
+  if (outline) c.stroke();
+  else c.fill();
   c.restore();
 }
-function line(c, ...points) {
-  c.beginPath();
-  c.moveTo(points[0], points[1]);
-  for (let i = 2; i < points.length; i += 2) c.lineTo(points[i], points[i + 1]);
-  c.stroke();
-}
-function twin(c, w, h) {
-  // Two half-turns create a shared border with openings on all four sides.
-  line(c, w * 0.3, 26, w - 26, 26, w - 26, h * 0.365);
-  dot(c, w * 0.3, 26, 2.5);
-  dot(c, w - 26, h * 0.365, 2.4);
-  c.beginPath();
-  c.moveTo(w * 0.249, 40);
-  c.lineTo(87, 40);
-  c.quadraticCurveTo(81, 74, 40, 83);
-  c.lineTo(40, h * 0.223);
-  c.stroke();
-  line(c, 26, h * 0.46, 26, h * 0.266);
-  dot(c, 26, h * 0.266, 2.5);
-  star(c, 40, h * 0.24, 9);
-  star(c, 40, h * 0.253, 4.2, true);
-  star(c, w * 0.273, 32, 10, true);
-  star(c, w * 0.29, 32, 4);
-  line(c, w * 0.328, 40, w - 40, 40, w - 40, h * 0.319);
-  dot(c, w * 0.328, 40, 2.8);
-  star(c, w - 40, 40, 8.5);
-}
-function arc(c, w, h) {
-  c.beginPath();
-  c.moveTo(28, h * 0.193);
-  c.lineTo(28, 88);
-  c.bezierCurveTo(28, 48, 49, 30, 94, 30);
-  c.lineTo(w * 0.265, 30);
-  c.stroke();
-  dot(c, w * 0.265, 30, 4);
-  star(c, 28, h * 0.193, 11);
-  c.beginPath();
-  c.moveTo(w * 0.62, 22);
-  c.bezierCurveTo(w * 0.74, 22, w * 0.81, 33, w * 0.86, 53);
-  c.bezierCurveTo(w * 0.925, 82, w - 26, 74, w - 26, 145);
-  c.stroke();
-  star(c, w - 26, 145, 8);
-}
-function emblem(c, x, y, moon) {
+
+const motifs = {
+  twin: {
+    lines: [
+      "M 320 27 H 1053 V 741",
+      "M 101 42 H 42 Q 42 88 27 99 V 463",
+      "M 349 42 H 1038 V 625",
+      "M 42 534 V 924",
+      "M 101 42 H 250",
+    ],
+    stars: [
+      [292, 34, 12, true],
+      [318, 42, 6],
+      [27, 489, 10],
+      [42, 512, 6, true],
+      [1038, 42, 10],
+    ],
+    dots: [
+      [27, 463, 2.6],
+      [42, 534, 2.3],
+      [1053, 741, 2.8],
+      [1038, 625, 2.5],
+    ],
+  },
+  arc: {
+    lines: [
+      "M 29 401 V 111 Q 29 32 107 32 H 257",
+      "M 598 27 C 780 25 814 125 959 119 Q 1048 115 1048 207",
+      "M 44 336 V 115 Q 44 48 109 48 H 166",
+    ],
+    stars: [
+      [29, 401, 13],
+      [959, 119, 10, true],
+      [1048, 207, 6],
+    ],
+    dots: [
+      [257, 32, 3],
+      [44, 336, 2.5],
+      [598, 27, 2.5],
+    ],
+  },
+  lunar: {
+    lines: [
+      "M 74 37 H 208 M 254 37 H 401",
+      "M 1006 37 H 872 M 826 37 H 679",
+      "M 37 74 V 292 M 37 324 V 437",
+      "M 1043 74 V 292 M 1043 324 V 437",
+      "M 80 47 H 152 M 1000 47 H 928 M 47 80 V 204 M 1033 80 V 204",
+    ],
+    stars: [
+      [232, 37, 11],
+      [848, 37, 11, true],
+      [37, 307, 8],
+      [1043, 307, 8, true],
+    ],
+    dots: [
+      [401, 37, 2.5],
+      [679, 37, 2.5],
+      [37, 437, 2.5],
+      [1043, 437, 2.5],
+    ],
+  },
+};
+
+function emblems(c, alpha) {
   c.save();
-  c.translate(x, y);
-  c.beginPath();
-  c.arc(0, 0, 21, 0, tau);
-  c.stroke();
-  c.beginPath();
-  c.arc(0, 0, 16, -2.85, 1.97);
-  c.stroke();
-  if (moon) {
+  c.globalAlpha *= alpha;
+  for (const x of [37, 1043]) {
     c.beginPath();
-    c.arc(0, 0, 11, 0, tau);
-    c.fill();
-    c.fillStyle = "#fff";
-    dot(c, 4.4, -3.6, 9.6);
-  } else {
-    dot(c, 0, 0, 6);
-    for (let i = 0; i < 12; i++) {
-      c.rotate(tau / 12);
-      line(c, 0, -8, 0, -12);
-    }
+    c.arc(x, 37, 20, 0, Math.PI * 2);
+    c.stroke();
   }
+  star(c, 37, 37, 13, false);
+  const moon = new Path2D(
+    "M 1049 24 A 14 14 0 1 0 1054 45 A 12 12 0 0 1 1049 24 Z",
+  );
+  c.fill(moon);
   c.restore();
 }
-function lunar(c, w, h) {
-  emblem(c, 36, 36, false);
-  emblem(c, w - 36, 36, true);
-  for (let side = 0; side < 2; side++) {
-    c.save();
-    if (side) {
-      c.translate(w, 0);
-      c.scale(-1, 1);
-    }
-    line(c, 70, 34, w * 0.175, 34);
-    line(c, 73, 41, w * 0.133, 41);
-    star(c, w * 0.195, 34, 7);
-    dot(c, w * 0.211, 34, 2);
-    line(c, w * 0.229, 34, w * 0.397, 34);
-    dot(c, w * 0.397, 34, 2.6);
-    line(c, 35, 71, 35, h * 0.141);
-    line(c, 42, 84, 42, h * 0.094);
-    star(c, 35, h * 0.152, 7);
-    line(c, 35, h * 0.166, 35, h * 0.231);
-    dot(c, 35, h * 0.231, 3);
-    c.restore();
-  }
-}
-export function drawBorder(c, kind, w, h) {
-  if (kind === "none") return;
+
+function shimmer(c, phase, start, i, x, y, r, outline) {
+  const appear = ease((phase - start) / 0.105);
+  if (appear <= 0) return;
+  const pulse =
+    Math.max(0, Math.sin((phase * 2.45 - i * 0.19) * 2 * Math.PI)) ** 3;
   c.save();
-  c.strokeStyle = ink;
-  c.fillStyle = ink;
-  c.lineWidth = 1.8;
+  c.globalAlpha *= appear * (0.69 + 0.31 * pulse);
+  star(c, x, y, r * (0.68 + 0.32 * appear + 0.16 * pulse), outline);
+  c.restore();
+}
+
+export function drawBorder(c, kind, w, h, phase) {
+  const motif = motifs[kind];
+  if (!motif) return;
+  c.save();
+  c.strokeStyle = c.fillStyle = "#292a32";
+  c.lineWidth = 2;
   c.lineJoin = "round";
   c.lineCap = "round";
-  const motif = { twin, arc, lunar }[kind];
+  c.globalAlpha *= 1 - ease((phase - 0.92) / 0.08);
   for (let end = 0; end < 2; end++) {
     c.save();
     if (end) {
       c.translate(w, h);
       c.rotate(Math.PI);
     }
-    motif(c, w, h);
+    const local = phase - end * 0.052;
+    motif.lines.forEach((d, i) =>
+      trace(c, d, ease((local - i * 0.025) / 0.31)),
+    );
+    motif.stars.forEach(([x, y, r, outline], i) =>
+      shimmer(c, local, 0.13 + i * 0.05, i, x, y, r, outline),
+    );
+    c.save();
+    c.globalAlpha *= ease((local - 0.29) / 0.15);
+    for (const [x, y, r] of motif.dots) dot(c, x, y, r);
+    c.restore();
+    if (kind === "lunar") emblems(c, ease((local - 0.11) / 0.18));
     c.restore();
   }
+  c.restore();
+}
+
+export function orbit(c, phase, local) {
+  c.save();
+  c.lineWidth = 1.6;
+  c.strokeStyle = c.fillStyle = "#414653";
+  trace(
+    c,
+    "M -31 2 C -58 -1 -39 -23 -2 -26 C 31 -30 56 -20 50 -8 C 43 5 12 17 -20 13",
+    ease(local * 1.5),
+  );
+  shimmer(c, phase, 0, 1, -23, 13, 7, false);
+  shimmer(c, phase, 0, 3, 32, -23, 5, true);
   c.restore();
 }
