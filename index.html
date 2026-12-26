@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#191e29" />
     <title>Midnight Hour · 페어틀</title>
     <link rel="icon" href="./assets/mark.svg" />
-    <link rel="stylesheet" href="./style.css?v=hour1" />
+    <link rel="stylesheet" href="./style.css?v=hour2" />
   </head>
   <body>
     <header><h1>Midnight Hour</h1></header>
@@ -14,14 +14,14 @@
       <section class="stage" aria-labelledby="previewHeading">
         <div class="section-heading">
           <h2 id="previewHeading">미리보기</h2>
-          <output id="dimensions">1080 × 1350</output>
+          <output id="dimensions">1080 × 1080</output>
         </div>
         <div class="paper-stage">
           <div class="viewer" id="viewer">
             <canvas
               id="preview"
               width="1080"
-              height="1350"
+              height="1080"
               aria-label="Midnight Hour 정희솔과 이자헌 페어틀 미리보기"
             ></canvas>
             <div id="loading" role="status">일러스트를 불러오는 중…</div>
@@ -53,10 +53,11 @@
             <h3>화면 비율</h3>
             <div
               id="layout"
-              class="choices"
+              class="choices layout-choices"
               role="group"
               aria-label="화면 비율"
             >
+              <button value="square" aria-label="1:1 정사각형">1:1</button>
               <button value="portrait" aria-label="4:5 포스터">4:5</button
               ><button value="wallpaper" aria-label="9:16 배경화면">
                 9:16
@@ -111,10 +112,10 @@
       <canvas
         id="largeCanvas"
         width="1080"
-        height="1350"
+        height="1080"
         aria-label="페어틀 확대 미리보기"
       ></canvas>
     </dialog>
-    <script type="module" src="./app.js?v=hour1"></script>
+    <script type="module" src="./app.js?v=hour2"></script>
   </body>
 </html>

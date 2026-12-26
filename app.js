@@ -1,4 +1,4 @@
-import { borders } from "./borders.js?v=hour1";
+import { borders } from "./borders.js?v=hour2";
 import {
   W,
   layouts,
@@ -6,7 +6,7 @@ import {
   characters,
   makeBase,
   frame,
-} from "./poster.js?v=hour1";
+} from "./poster.js?v=hour2";
 const $ = (id) => document.getElementById(id);
 const glyphs = {
   download:
@@ -26,8 +26,8 @@ function icon(key) {
 document
   .querySelectorAll("[data-icon]")
   .forEach((i) => (i.outerHTML = icon(i.dataset.icon)));
-const storageKey = "midnight-diptych-hour-v1";
-const state = { layout: "portrait", border: "twin", duration: 6 };
+const storageKey = "midnight-diptych-hour-v2";
+const state = { layout: "square", border: "twin", duration: 6 };
 try {
   const old = JSON.parse(
     localStorage.getItem(storageKey) ||
@@ -224,7 +224,7 @@ $("save").onclick = () => {
       "저장 중 오류가 발생했어요. 다시 시도해 주세요.";
   }
   try {
-    worker = new Worker("./encode-worker.js?v=hour1");
+    worker = new Worker("./encode-worker.js?v=hour2");
     worker.onerror = failed;
     worker.onmessage = ({ data }) => {
       try {
@@ -302,8 +302,8 @@ try {
       ),
   );
   await Promise.all([
-    document.fonts.load('500 115px "Cormorant Garamond"'),
-    document.fonts.load('italic 500 115px "Cormorant Garamond"'),
+    document.fonts.load('500 62px "Cormorant Garamond"'),
+    document.fonts.load('italic 500 62px "Cormorant Garamond"'),
   ]).catch(() => {});
   base = makeBase(images, state);
   $("loading").hidden = true;

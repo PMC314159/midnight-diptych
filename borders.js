@@ -173,36 +173,27 @@ export function drawBorder(c, kind, w, h, phase) {
 export function drawTitleOrbit(c, phase) {
   c.save();
   c.globalAlpha *= 1 - ease((phase - 0.92) / 0.08);
-  c.lineWidth = 2;
-  c.lineCap = "round";
-  c.strokeStyle = "#475578";
+  c.strokeStyle = "#3b4c70";
   c.fillStyle = "#34446a";
-  trace(
-    c,
-    "M -361 14 C -415 -46 -281 -120 -145 -148 C -44 -170 64 -172 154 -156",
-    ease((phase - 0.12) / 0.3),
-  );
-  trace(
-    c,
-    "M 224 -137 C 304 -114 379 -68 382 -25 C 389 48 258 118 104 147 C -3 166 -110 174 -196 155",
-    ease((phase - 0.2) / 0.34),
-  );
-  c.strokeStyle = "#8b94a9";
-  c.lineWidth = 1.25;
-  trace(c, "M -365 46 C -341 99 -258 128 -164 132", ease((phase - 0.3) / 0.25));
-  trace(
-    c,
-    "M 262 -149 C 311 -135 343 -117 361 -100",
-    ease((phase - 0.34) / 0.23),
-  );
-  shimmer(c, phase, 0.39, 1, 175, -151, 15, false);
-  shimmer(c, phase, 0.44, 3, -366, 36, 17, false);
-  shimmer(c, phase, 0.52, 5, -222, 150, 20, false);
-  shimmer(c, phase, 0.56, 7, 376, -77, 8, true);
-  c.save();
-  c.globalAlpha *= ease((phase - 0.46) / 0.16);
-  dot(c, -164, 132, 3);
-  dot(c, 215, -140, 3);
-  c.restore();
+  c.lineWidth = 1.7;
+  c.lineCap = "round";
+  const top = "M -205 -6 C -213 -31 -152 -58 -60 -69 C 5 -77 67 -77 123 -66";
+  const bottom =
+    "M 157 -57 C 201 -44 216 -24 205 -5 C 183 32 83 61 -42 64 C -103 65 -144 59 -175 47";
+  // The pale edge keeps the fine line visible where it crosses dark fabric.
+  for (const [path, start] of [
+    [top, 0.12],
+    [bottom, 0.2],
+  ]) {
+    c.strokeStyle = "#fff";
+    c.lineWidth = 3.6;
+    trace(c, path, ease((phase - start) / 0.32));
+    c.strokeStyle = "#48587b";
+    c.lineWidth = 1.65;
+    trace(c, path, ease((phase - start) / 0.32));
+  }
+  shimmer(c, phase, 0.39, 1, 139, -62, 9, false);
+  shimmer(c, phase, 0.46, 3, -204, 8, 9, false);
+  shimmer(c, phase, 0.54, 5, -189, 39, 10, true);
   c.restore();
 }

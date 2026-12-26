@@ -333,3 +333,7 @@ progress {
     width: min(100%, max(205px, calc((100svh - 180px) * var(--ratio))));
   }
 }
+
+.layout-choices {
+  grid-template-columns: repeat(3, 1fr);
+}
